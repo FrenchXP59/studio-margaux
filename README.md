@@ -1,0 +1,28 @@
+# SOLÉA — Le studio de Margaux
+
+Prototype mobile en français de yoga et de renforcement. Deux entrées permettent de définir un parcours de six séances ou de composer une séance libre. Le lecteur anime trois mouvements, affiche le temps restant et propose un bilan local.
+
+![Accueil, séance libre et lecteur](docs/ecrans/apercu.png)
+
+[Lire le cahier des charges](docs/cahier-des-charges.md) · [Parcours](docs/ecrans/plan.png) · [Paysage](docs/ecrans/wide.png) · [Bilan](docs/ecrans/review.png)
+
+## Essayer
+
+Avec Node 22, sans dépendance externe, à la racine du dépôt :
+
+```sh
+npm test
+npm run build
+```
+
+Ouvrir `dist/index.html` dans un navigateur. Choisir **Essayer le lecteur · 1 min** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
+
+Ce prototype est destiné à une revue de l’interface. Les exercices et les programmes doivent encore être validés par un professionnel. Les bilans restent dans le stockage local du navigateur. Les tests WebKit et Chrome sur ordinateur ne remplacent pas une recette sur iPhone.
+
+## Repères techniques
+
+- `src/engine.js` définit le déroulé et le minutage. Les tests sont dans `tests/`.
+- `src/pose.js` dessine le personnage articulé et `src/app.js` synchronise le lecteur.
+- `src/style.css` gère les formats portrait et paysage.
+- `assets/` contient les illustrations compressées. `build.js` les intègre dans le HTML autonome.
+- [Portrait](docs/visuels/01-Margaux.png) · [Terrasse](docs/visuels/02-Terrasse.png) · [Concept initial](docs/visuels/03-iPhone.png)

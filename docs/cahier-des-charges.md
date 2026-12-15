@@ -1,0 +1,80 @@
+# SOLÉA — Le studio de Margaux
+
+## 1. Intention
+
+Sur iPhone, choisir un programme de plusieurs séances ou décider sur le moment, poser le téléphone, être guidée jusqu’au bout et garder une trace de son ressenti. Les gestes doivent rester lisibles à distance, en portrait et en paysage. L’ambiance méditerranéenne relie le portrait, la terrasse et le lecteur. Le décor reste au second plan pendant l’effort.
+
+Ce document distingue les fonctions testables du prototype et les choix à valider avant une utilisation sportive. Les durées et mouvements du prototype servent à tester l’interface et le rythme des enchaînements. Aucune prescription sportive individualisée n’a été validée.
+
+## 2. Parcours utilisatrice
+
+| Étape | Prototype interactif | Version cible |
+| --- | --- | --- |
+| Accueil | Reprise prioritaire, prochaine séance ou découverte, accès à l’essai | Énergie du jour, suggestions selon le temps disponible |
+| Bilan de départ | Choix de la première discipline, de la durée et des pauses | Objectifs, expérience par pratique, disponibilités, matériel, mouvements à exclure |
+| Parcours | Six rendez-vous libres de date, alternance de trois thèmes, avancement enregistré | Calendrier modifiable, semaines de progression et récupération |
+| Studio | Séance ponctuelle sans incidence sur le parcours | Zones corporelles, intensité, exclusions, matériel, favoris et remplacement |
+| Préparation | Durée précise, étapes déroulantes, consignes, précautions | Aperçu animé de chaque exercice, variantes et matériel avant départ |
+| Lecteur | Animation de profil, temps restant, voix facultative, pause, retour, saut, conseils | Coaching enregistré, décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
+| Bilan | Ressenti, effort, gêne facultatifs. Temps effectif, statut, journal | Note libre, bilan hebdomadaire, filtres et évolution mensuelle |
+| Profil | Voix, accès au parcours, suppression locale | Export et restauration, personnalisation, préférences audio et confidentialité |
+
+## 3. Règles à préserver
+
+### Avant la séance
+
+- Toujours proposer une séance ponctuelle sans inscription. Une séance commencée se reprend en pause. Il faut la terminer ou l’abandonner avant d’en lancer une autre.
+- Afficher la durée totale, les éventuels accessoires et les précautions avant le départ. Prévoir une alternative ou expliquer qu’aucune combinaison ne correspond si les filtres sont incompatibles.
+- Le calendrier futur permet de déplacer une séance sans doubler une charge après une absence. Le bloc, le surf, le snowboard et l’équitation peuvent être consignés manuellement. Aucun accès automatique à une montre dans le prototype.
+
+### Construction et minutage
+
+Le parcours de démonstration tourne entre yoga debout, renforcement et séance mixte, deux fois chacun. Le choix du premier thème détermine l’ordre. Le contenu n’augmente pas encore en difficulté.
+
+| Phase | Essai de 60 s | Format de 5, 8 ou 10 minutes |
+| --- | --- | --- |
+| Mise en route | 8 s d’ancrage | 30 s d’ancrage puis 30 s de mobilisation |
+| Corps | 16 s de bras, 6 s de pause, 18 s de flexion | 3, 6 ou 8 cycles d’une minute. Chaque cycle contient 40 s de mouvement et 20 s de pause ou 30 s de chaque |
+| Fin | 12 s de retour au calme | 30 s d’ancrage et 30 s de retour au calme |
+
+Le temps écoulé repose sur une horloge monotone. Le chronomètre, le geste et la voix suivent la même étape. La pause arrête le mouvement et la voix. Lire un conseil suspend la séance. Si la page passe en arrière-plan, la lecture se met en pause et mémorise sa position. Le verrouillage de l’écran est découragé par une demande de maintien en éveil lorsque le navigateur le permet. Si le navigateur ferme brutalement la page, seule la dernière sauvegarde est récupérable.
+
+### À la fin
+
+- Le temps enregistré comprend les pauses programmées. Les pauses manuelles et les étapes sautées ne sont pas ajoutées. Un passage répété compte dans le temps de pratique.
+- Valider uniquement la prochaine séance du parcours, terminée sans saut et enregistrée. Explorer un autre rendez-vous reste possible en séance libre. L’essai figure dans le journal et reste exclu des totaux.
+- En cas de gêne, inviter à interrompre le geste. Ne jamais en déduire un diagnostic. Pour la version cible, ne pas proposer automatiquement de hausse d’intensité après une gêne.
+- Recréer un parcours ne supprime pas le journal. Tout effacement des données nécessite une confirmation.
+
+## 4. Contenus à produire avant la première version sportive
+
+Commencer par une bibliothèque d’environ 30 gestes validés, puis élargir selon l’usage. Pour chaque fiche, préparer le nom, les objectifs, la zone, le niveau, le matériel, les positions de départ et de fin, les consignes, la respiration, les erreurs, les précautions, les variantes, le côté et le tempo. Préciser le statut éditorial, la personne qui a contrôlé le mouvement et la date de révision. N’inclure dans les séances définitives que les contenus approuvés.
+
+Le prototype anime la montée des bras, la flexion et la montée sur pointes. Les autres étapes utilisent une respiration discrète. Le personnage est construit en SVG articulé. Le pied pivote autour de l’avant-pied pour la montée sur pointes. Le moteur ne détecte ni la posture réelle ni les répétitions. Vérifier les amplitudes, appuis, articulations et transitions avec un professionnel avant diffusion. Pour comparaison, consulter les [illustrations du NHS sur les flexions et les montées sur pointes](https://www.nhs.uk/live-well/exercise/strength-exercises/).
+
+Objectif de durée après validation : 5, 10, 15, 20, 30, 45 et 60 minutes. Prévoir des séries alternées droite/gauche et des transitions debout/sol explicites. Le moteur doit choisir uniquement parmi des blocs approuvés et respecter les exclusions avant de calculer les temps. Ne jamais raccourcir arbitrairement un mouvement ou sa récupération pour rentrer dans une durée.
+
+## 5. Données et déploiement
+
+- Le prototype fonctionne sans serveur applicatif. La compilation Node produit un HTML autonome dans `dist`. Netlify doit servir uniquement ce répertoire via HTTPS. La publication du dépôt ne constitue pas un déploiement.
+- Stockage local du navigateur sous `solea.v1`. Données conservées sur l’appareil, sans compte, statistiques externes ou synchronisation. Les données ne suivent pas un changement d’appareil ou de domaine. Le comportement depuis un fichier local varie selon le navigateur.
+- La voix du système est facultative. Le traitement peut dépendre du service vocal de l’appareil. Ne transmettre aucune donnée de bilan à la synthèse vocale.
+- Ne pas versionner de photographies personnelles, d’historique, de date de naissance ou de secrets. L’illustration approuvée est publique. Le journal reste accessible à toute personne disposant de la session du navigateur.
+- Étape suivante pour l’installation sur iPhone : manifeste, icônes, cache hors connexion versionné, mise à jour sans interrompre une séance et essai sur appareil. Vérifier la lisibilité à deux mètres, VoiceOver, la taille du texte et la réduction des animations.
+- Garmin et l’assistant conversationnel restent optionnels. Étudier l’accès officiel, l’accord de l’utilisatrice et la révocation avant toute connexion.
+
+## 6. Recette et décision de mise en service
+
+| Scénario | Résultat attendu |
+| --- | --- |
+| Essai sans configuration | Bilan après 60 secondes de lecture active |
+| Choix de 8 minutes avec pauses longues | Total de 480 secondes, dont 6 cycles de 60 secondes |
+| Pause, conseil, rotation puis reprise | Aucun temps perdu, même étape |
+| Fermeture via la croix puis rechargement | Reprise volontaire au dernier point enregistré |
+| Séance écourtée ou saut | Bilan partiel, progression du parcours inchangée |
+| Prochaine séance intégrale | Un seul incrément après enregistrement |
+| Séance libre pendant un parcours | Le prochain rendez-vous reste identique |
+| Stockage refusé, voix ou maintien en éveil indisponibles | Guidage visuel utilisable, information si le stockage échoue |
+| Téléphone réel | Vérifier appel entrant, mise en veille, reprise et audio avec et sans écouteurs |
+
+Avant utilisation régulière, faire valider les gestes, les durées, les exclusions et les textes par un professionnel qualifié. Faire ensuite un essai accompagné sur l’iPhone cible. Les séances longues, les programmes spécialisés et les connexions externes viennent après cette étape.
