@@ -15,7 +15,7 @@ Ce document distingue les fonctions testables du prototype et les choix à valid
 | Parcours | Six rendez-vous libres de date, alternance de trois thèmes, avancement enregistré | Calendrier modifiable, semaines de progression et récupération |
 | Studio | Séance ponctuelle sans incidence sur le parcours | Zones corporelles, intensité, exclusions, matériel, favoris et remplacement |
 | Préparation | Durée précise, étapes déroulantes, consignes, précautions | Aperçu animé de chaque exercice, variantes et matériel avant départ |
-| Lecteur | Animation de profil, temps restant, voix facultative, pause, retour, saut, conseils | Coaching enregistré, décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
+| Lecteur | Animation de face et de profil, temps restant, voix facultative, pause, retour, saut, conseils | Coaching enregistré, décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
 | Bilan | Ressenti, effort, gêne facultatifs. Temps effectif, statut, journal | Note libre, bilan hebdomadaire, filtres et évolution mensuelle |
 | Profil | Voix, accès au parcours, suppression locale | Export et restauration, personnalisation, préférences audio et confidentialité |
 
@@ -33,9 +33,9 @@ Le parcours de démonstration tourne entre yoga debout, renforcement et séance 
 
 | Phase | Essai de 60 s | Format de 5, 8 ou 10 minutes |
 | --- | --- | --- |
-| Mise en route | 8 s d’ancrage | 30 s d’ancrage puis 30 s de mobilisation |
-| Corps | 16 s de bras, 6 s de pause, 18 s de flexion | 3, 6 ou 8 cycles d’une minute. Chaque cycle contient 40 s de mouvement et 20 s de pause ou 30 s de chaque |
-| Fin | 12 s de retour au calme | 30 s d’ancrage et 30 s de retour au calme |
+| Mise en route | 6 s d’ancrage | 30 s d’ancrage puis 30 s de mobilisation |
+| Corps | 16 s de bras, 4 s de pause, 12 s de flexion, 4 s de pause, 10 s sur pointes | 3, 6 ou 8 cycles d’une minute. Chaque cycle contient 40 s de mouvement et 20 s de pause ou 30 s de chaque |
+| Fin | 8 s de retour au calme | 30 s d’ancrage et 30 s de retour au calme |
 
 Le temps écoulé repose sur une horloge monotone. Le chronomètre, le geste et la voix suivent la même étape. La pause arrête le mouvement et la voix. Lire un conseil suspend la séance. Si la page passe en arrière-plan, la lecture se met en pause et mémorise sa position. Le verrouillage de l’écran est découragé par une demande de maintien en éveil lorsque le navigateur le permet. Si le navigateur ferme brutalement la page, seule la dernière sauvegarde est récupérable.
 
@@ -50,7 +50,7 @@ Le temps écoulé repose sur une horloge monotone. Le chronomètre, le geste et 
 
 Commencer par une bibliothèque d’environ 30 gestes validés, puis élargir selon l’usage. Pour chaque fiche, préparer le nom, les objectifs, la zone, le niveau, le matériel, les positions de départ et de fin, les consignes, la respiration, les erreurs, les précautions, les variantes, le côté et le tempo. Préciser le statut éditorial, la personne qui a contrôlé le mouvement et la date de révision. N’inclure dans les séances définitives que les contenus approuvés.
 
-Le prototype anime la montée des bras, la flexion et la montée sur pointes. Les autres étapes utilisent une respiration discrète. Le personnage est construit en SVG articulé. Le pied pivote autour de l’avant-pied pour la montée sur pointes. Le moteur ne détecte ni la posture réelle ni les répétitions. Vérifier les amplitudes, appuis, articulations et transitions avec un professionnel avant diffusion. Pour comparaison, consulter les [illustrations du NHS sur les flexions et les montées sur pointes](https://www.nhs.uk/live-well/exercise/strength-exercises/).
+Le prototype anime la montée des bras, la flexion et la montée sur pointes. Les autres étapes utilisent une respiration discrète. Le lecteur dessine Margaux sur un canevas de 1 080 × 1 080 pixels à partir de deux vues peintes, de face pour l’ouverture latérale des bras et de profil pour les jambes. Les articulations sont calculées à partir de la position des pieds. Chaque série comporte un nombre entier de cycles pour revenir à la position de départ avant la fin du temps imparti. Le pied pivote autour de l’avant-pied pour la montée sur pointes. Le moteur ne détecte ni la posture réelle ni les répétitions. Vérifier les amplitudes, appuis, articulations et transitions avec un professionnel avant diffusion. Pour comparaison, consulter les [illustrations du NHS sur les flexions et les montées sur pointes](https://www.nhs.uk/live-well/exercise/strength-exercises/).
 
 Objectif de durée après validation : 5, 10, 15, 20, 30, 45 et 60 minutes. Prévoir des séries alternées droite/gauche et des transitions debout/sol explicites. Le moteur doit choisir uniquement parmi des blocs approuvés et respecter les exclusions avant de calculer les temps. Ne jamais raccourcir arbitrairement un mouvement ou sa récupération pour rentrer dans une durée.
 

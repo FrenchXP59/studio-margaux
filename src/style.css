@@ -101,3 +101,5 @@ progress::-webkit-progress-value{background:var(--accent)}
 @media(orientation:landscape) and (min-height:551px){
  .stage{height:min(495px,calc(100dvh - 441px))}
 }
+#figure{object-fit:contain;object-position:50% 90%;filter:drop-shadow(0 1px 1px #35170836)}
+.stage{background:linear-gradient(#fff9ee26,#f1d9bc22),var(--scene) center 90%/cover}

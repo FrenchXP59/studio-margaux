@@ -1,50 +1,192 @@
-// Sagittal model. Reconstruct the knee, hip and shoulder from the fixed toes.
-// The two legs have the same lengths throughout each cycle.
-function pose(id,time) {
-  const rad=Math.PI/180
-  const wave = periods[id] ? (1-Math.cos(2*Math.PI*time/periods[id]))/2 : 0
-  const squat=id==='squat'?wave:0
-  const lift=id==='heel'?wave:0
-  const raise=id==='reach'?wave:0
-  const shin=2+squat*19, thigh=-3-squat*42, trunk=2+squat*29
-  const arm=-5-76*squat-164*raise
-  const breath=Math.sin(time*Math.PI/3)*1.25
-  const point=([x,y],a,l)=>[x+l*Math.sin(a*rad),y-l*Math.cos(a*rad)]
-  const ankle=point([225,365],-65+lift*31,32)
-  const knee=point(ankle,shin,69), hip=point(knee,thigh,71)
-  const shoulder=point(hip,trunk,83+breath)
-  const elbow=point(shoulder,arm,-49)
-  const at=(p,a,shape)=>`<g transform="translate(${p.join(' ')}) rotate(${a})">${shape}</g>`
-  function leg(back){
-    const dark=back?'#28372f':'#34493e'
-    return `<g transform="translate(${back?'11 -4':'0 0'})">
-    ${at([225,365],lift*31,`<path fill="${back?'#ac623e':'#df9663'}" d="M-34 -24 L-24 -23 Q-21 -10 -4 -7 Q6 -6 6 -2 Q6 1 -2 1 L-32 1 Q-43 1 -38 -9Z"/>`)}
-    ${at(ankle,shin,`<path fill="${dark}" d="M-6 -1 Q-7 -16 -12 -36 Q-15 -49 -10 -71 Q-4 -80 9 -72 Q12 -58 5 -1Z"/>`)}
-    ${at(knee,thigh,`<path fill="${dark}" d="M-10 2 Q-13 -21 -20 -53 Q-26 -80 -7 -87 Q14 -92 17 -69 Q21 -38 11 -10 Q13 9 2 10 Q-7 11 -10 2Z"/><path fill="#fff" opacity=".08" d="M10 -67 Q18 -39 7 -15 Q9 -49 1 -73Z"/>`)}
-    </g>`
+import {periods} from './engine.js'
+// Orthographic articulated character. Coordinates in the painted atlas are pixels.
+// Each bone has a rigid local coordinate system; child transforms share a joint.
+const deg=Math.PI/180
+const turn=([x,y],angle,[dx,dy])=>[
+  x+dx*Math.cos(angle*deg)-dy*Math.sin(angle*deg),
+  y+dy*Math.cos(angle*deg)+dx*Math.sin(angle*deg)
+]
+export function motion(id,time,length){
+  const period=periods[id]||6
+  const cycles=Math.max(1,Math.round(length/period))
+  const phase=time*cycles/length
+  const t=phase-Math.floor(phase)
+  const soft=x=>0.5-0.5*Math.cos(Math.PI*Math.min(1,Math.max(0,x)))
+  // Allow the heels to settle and a short hold at full extension.
+  const up=id==='heel'?.39:id==='squat'?.5:.48
+  const down=id==='heel'?.49:up+.035
+  const amount=t<down?soft(t/up):1-soft((t-down)/(1-down))
+  return {amount,phase,cycles,t,breath:Math.sin(time*Math.PI/3)}
+}
+export function sideSkeleton(id,m){
+  const squat=id==='squat'?m.amount:0
+  const heel=id==='heel'?m.amount:0
+  const shin=squat*18, thigh=-squat*38, trunk=squat*28
+  const toe=[207,1496],foot=heel*29
+  const ankle=turn(toe,foot,[-108,-64])
+  const knee=turn(ankle,shin,[10,-359])
+  const hip=turn(knee,thigh,[15,-346])
+  const shoulder=turn(hip,trunk,[-18,-390-m.breath*5])
+  return {ankle,knee,hip,shoulder,shin,thigh,trunk,foot,toe,squat,heel}
+}
+
+const masks=new Map()
+function renderFigure(canvas,atlas,id,time,length){
+  const ctx=canvas.getContext('2d')
+  const m=motion(id,time,length)
+  const side=id==='squat'||id==='heel'
+  ctx.setTransform(1,0,0,1,0,0)
+  ctx.clearRect(0,0,canvas.width,canvas.height)
+  if(!atlas.naturalWidth)return
+  const size=canvas.width
+  const scale=size*(side?.00054:.000488)
+  ctx.setTransform(scale,0,0,scale,size*.5,size*.905)
+  ctx.translate(side?-134:-798,-1500)
+  function local(target,rotation,pivot,fn){
+    ctx.save()
+    ctx.translate(...target)
+    ctx.rotate(rotation*deg)
+    ctx.translate(-pivot[0],-pivot[1])
+    fn()
+    ctx.restore()
   }
-  function arms(back){
-    const skin=back?'#b66f4c':'#eda370'
-    return `<g transform="translate(${back?'7 -2':'0 0'})">
-    ${at(shoulder,arm,`<path fill="${skin}" d="M-10 1 A10 10 0 0 1 10 0 Q11 17 6 50 A6 6 0 0 1 -6 50 Q-11 20 -10 1"/>`)}
-    ${at(elbow,arm-6,`<path fill="${skin}" d="M-6 0 Q0 -11 6 -2 Q9 12 4 41 L5 55 Q3 68 -1 61 L-5 50 L-7 54 Q-10 50 -4 41 Q-8 9 -6 0"/>${back?'':'<path stroke="#fff0cf" stroke-width="5" d="M-5 37H5"/><circle cx="-1" cy="37" r="4" fill="#37352b" stroke="#f1c783" stroke-width="1.5"/>'}`)}
-    </g>`
+  function cut(path,x,y,w,h){
+    if(!masks.has(path))masks.set(path,new Path2D(path))
+    ctx.save()
+    ctx.clip(masks.get(path))
+    ctx.drawImage(atlas,x,y,w,h,x,y,w,h)
+    ctx.restore()
   }
-  const head=point(shoulder,trunk,26)
-  return `<ellipse cx="198" cy="362" rx="74" ry="6" fill="#492714" opacity=".24"/>
-  <g stroke-linejoin="round" stroke-width=".6" stroke="#48261944">
-  ${leg(true)}${arms(true)}
-  ${at(hip,trunk,`<path fill="#c58051" d="M-14 -64 L-7 -104 L5 -108 L13 -71 L15 -5 L-19 -1Z"/>
-  <path fill="#829269" d="M-19 -14 C-8 -43 -21 -59 -11 -88 L2 -93 Q7 -74 17 -67 Q26 -55 15 -50 Q12 -26 18 -13Z"/>
-  <path fill="#506346" d="M-18 -14 Q-10 -38 -15 -63 L-6 -83 Q-10 -41 11 -18Z"/>
-  <path fill="#34493e" d="M-20 -17 Q-4 -13 18 -16 L15 7 L-19 7Z"/>`)}
-  ${leg(false)}
-  ${at(head,trunk*.42,`<path fill="#45281e" d="M-12 -8 Q-31 -14 -28 6 Q-25 24 -34 30 Q-14 27 -17 5 L-10 2Z"/>
-    <path fill="#eda370" d="M-12 -7 Q-4 -27 13 -10 L14 0 L18 6 L14 7 Q13 18 5 16 L-7 10Z"/>
-    <path fill="#40261f" d="M-10 14 Q-23 4 -16 -11 Q-6 -26 11 -17 Q18 -14 15 -7 L9 -11 Q6 -4 -3 1 L-5 12Z"/>
-    <path d="M-15 -5 Q-12 -17 4 -17 M-24 0Q-25 16 -26 19" fill="none" stroke="#865137" stroke-width="2"/>
-    <ellipse cx="-4" cy="4" rx="3" ry="4" fill="#dc9160"/><circle cx="-4" cy="8" r="1.6" fill="#f3d37e"/>
-    <path fill="none" stroke="#44241c" stroke-width="1.25" d="M7 1l5 1 M7 -2l5 -1 M9 10q2 2 5 0"/>
-    <circle cx="11" cy="2" r="1" fill="#342019"/>`)}
-  ${arms(false)}</g>`
+  function shadow(x,y,w,h,opacity){
+    ctx.save()
+    ctx.translate(x,y)
+    ctx.scale(w,h)
+    const grad=ctx.createRadialGradient(0,0,0,0,0,1)
+    grad.addColorStop(0,'rgba(63,35,16,'+opacity+')')
+    grad.addColorStop(1,'rgba(63,35,16,0)')
+    ctx.fillStyle=grad
+    ctx.fillRect(-1,-1,2,2)
+    ctx.restore()
+  }
+  if(!side){
+    const lift=id==='reach'?m.amount:0
+    const breath=id==='reach'?lift*1.6:m.breath
+    const rise=breath*5
+    shadow(784,1499,358,37,.37)
+    shadow(559,1484,420,52,.16)
+    // Legs rotate out from the hips to keep a stable base, with feet grounded.
+    for(const sign of [-1,1]){
+      const x=sign<0?735:865
+      const angle=-sign*5.2
+      const pivot=[x,783]
+      const foot=turn(pivot,angle,[sign<0?33:-39,717])
+      shadow(foot[0],foot[1],95,18,.66)
+      local(pivot,angle,pivot,()=>cut(sign<0?
+        'M630 695L796 697L796 1030L794 1220L796 1350L795 1529H620Z':
+        'M798 697H950V1529H796L794 1220L796 1030Z',615,680,360,850))
+    }
+    cut('M654 658L936 658L951 769Q893 791 800 792Q726 792 649 768Z',635,655,340,145)
+    // Clavicles travel upward as the arms open. Elbows soften near shoulder height.
+    function arm(sign){
+      const left=sign<0
+      const root=left?[669,341]:[933,337]
+      const delta=-sign*(155*lift)
+      const shoulder=[root[0]-sign*24*lift,root[1]-rise-34*lift*lift]
+      local(shoulder,delta,root,()=>{
+        cut(left?'M617 307Q660 282 691 292Q713 300 711 332L691 459L676 548Q635 582 587 548Z':
+          'M891 325Q896 278 944 292L998 310L1001 546Q971 580 921 549L913 459Z',left?590:867,271,140,313)
+        const elbow=left?[646,534]:[949,532]
+        local(elbow,sign*8*Math.sin(lift*Math.PI),elbow,()=>cut(left?
+          'M597 532Q642 491 679 528L670 635L627 754L625 921H533V533Z':
+          'M916 527Q958 493 1003 523L1024 936H948L953 681L920 591Z',left?532:910,500,left?160:114,440))
+      })
+    }
+    for(const sign of [-1,1]){
+      const x=sign<0?691:910
+      const light=ctx.createRadialGradient(x,310,4,x,360,69)
+      light.addColorStop(0,'#f8b66f')
+      light.addColorStop(1,'#a45224')
+      ctx.fillStyle=light
+      ctx.beginPath()
+      ctx.ellipse(x,344-rise-28*lift,41,45,0,0,Math.PI*2)
+      ctx.fill()
+    }
+    arm(-1);arm(1)
+    local([798,668-rise*.3],0,[798,668],()=>{
+      cut('M642 676L681 590L691 458Q709 352 711 285L753 230L855 230L898 288Q896 357 913 458L914 535L938 654L940 686H645Z',645,233,300,478)
+    })
+    local([794,238-rise],.85*breath,[794,238],()=>{
+      cut('M644 0H934V255L867 273L848 245L756 251L723 264L652 244Z',645,0,290,285)
+    })
+    return
+  }
+  const {ankle,knee,hip,shoulder,shin,thigh,trunk,foot,toe,squat,heel}=sideSkeleton(id,m)
+  shadow(18,1487,475,42,.22)
+  shadow(149+heel*48,1494,165-heel*89,20,.75)
+  shadow(211,1470,161,19,.49)
+  function leg(){
+    local(toe,foot,toe,()=>cut('M42 1438Q97 1389 151 1426L268 1463V1535H28Z',20,1360,260,176))
+    local(ankle,shin,[99,1432],()=>cut('M65 1070C67 1007 152 1016 154 1074Q156 1154 180 1190L130 1429Q95 1470 60 1427L10 1188Z',5,1012,175,465))
+    local(hip,thigh,[124,727],()=>cut('M26 716C36 652 85 640 154 660Q209 677 216 758L238 910L154 1063C154 1125 69 1133 67 1060L6 812Z',0,620,245,526))
+  }
+  function arm(far){
+    const swing=88-88*squat-4*heel+1.25*m.breath*(1-squat)
+    const root=far?[shoulder[0]+25,shoulder[1]+4]:shoulder
+    local(root,swing,[106,337],()=>{
+      cut('M62 336Q66 286 140 288Q226 313 273 301L305 283Q337 332 299 368L153 374Q65 393 62 336Z',40,270,300,126)
+      const pivot=[282,334]
+      local(pivot,-9*(1-squat),pivot,()=>{
+        if(far){
+          ctx.beginPath()
+          ctx.rect(235,306,380,38)
+          ctx.rect(236,279,179,27)
+          ctx.rect(236,344,179,27)
+          ctx.clip()
+        }
+        cut('M267 304Q244 337 268 359L606 377L609 278L315 278Z',232,270,384,115)
+        if(far){
+          ctx.drawImage(atlas,409,306,25,39,432,306,37,39)
+        }
+      })
+    })
+  }
+  ctx.save()
+  ctx.translate(42,-15)
+  ctx.filter='brightness(0.79)'
+  leg()
+  ctx.restore()
+  arm(true)
+  leg()
+  local(hip,trunk,[124,727],()=>{
+    const fabric=ctx.createLinearGradient(149,369,207,405)
+    fabric.addColorStop(0,'#534726')
+    fabric.addColorStop(1,'#aa8d4a')
+    ctx.fillStyle=fabric
+    ctx.beginPath()
+    ctx.moveTo(119,283)
+    ctx.bezierCurveTo(150,284,163,315,181,345)
+    ctx.bezierCurveTo(195,366,215,377,220,402)
+    ctx.lineTo(120,414)
+    ctx.fill()
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(143,322)
+    ctx.bezierCurveTo(182,350,195,367,211,383)
+    ctx.lineTo(146,396)
+    ctx.clip()
+    ctx.drawImage(atlas,135,423,80,74,134,321,80,76)
+    ctx.restore()
+    cut('M48 270Q101 244 140 265L163 320L150 375L204 383L245 420L255 529L214 704Q116 675 47 671L42 397Z',0,230,260,475)
+  })
+  const neck=turn(shoulder,trunk,[6,-73])
+  // A small pendulum follows the head rather than rotating the ponytail with the back.
+  const hairRoot=turn(neck,trunk*.44,[-53,-66])
+  const lag=-squat*9+2.6*Math.sin(2*Math.PI*m.phase)
+  local(hairRoot,lag,[59,198],()=>{
+    cut('M4 197Q43 187 74 195L88 242L52 293L35 395H0Z',0,180,92,221)
+  })
+  local(neck,trunk*.44,[112,264],()=>{
+    cut('M0 0H271V254L157 291L85 266L49 287L15 236H0Z',0,0,276,425)
+  })
+  arm(false)
 }

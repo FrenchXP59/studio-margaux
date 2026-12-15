@@ -126,7 +126,7 @@ function begin(resume){
   save()
   draw(`<div class="player"><div class="bar">${ib('exit','close','Fermer','plain')}<strong>${title(config)}</strong><span id="audio"></span></div>
   <progress id="progress" max="${current.total}" value="0"></progress>
-  <div class="stage"><svg id="figure" viewBox="0 0 400 400" role="img"></svg></div>
+  <div class="stage"><canvas id="figure" width="1080" height="1080" role="img"></canvas></div>
   <div class="panel"><div class="meta" id="step"></div><h2 id="movement"></h2>
   <div id="time"></div><div id="cue"></div>
   <div class="controls">${ib('prev','prev','Étape précédente','plain')}<span id="toggle"></span>${ib('next','next','Passer cette étape','plain')}</div>
@@ -184,10 +184,10 @@ function paint(){
     if(running)speak(m[0]+'. '+m[1])
     save()
   }
-  if(changed||!running||Math.floor(elapsed*25)!==lastFrame){
-    lastFrame=Math.floor(elapsed*25)
-    $('#figure').innerHTML=pose(p.id,p.time)
-    $('#figure').setAttribute('aria-label',m[0]+' de profil')
+  if(changed||!running||Math.floor(elapsed*30)!==lastFrame){
+    lastFrame=Math.floor(elapsed*30)
+    renderFigure($('#figure'),atlas,p.id,p.time,p.seconds)
+    $('#figure').setAttribute('aria-label',m[0]+(['squat','heel'].includes(p.id)?' de profil':' de face'))
   }
   if(!running||changed||$('#time').textContent!==clock(Math.ceil(p.seconds-p.time))){
     $('#step').textContent=(running?'Étape ':'Pause · ')+(p.index+1)+' / '+steps.length+' · '+clock(Math.ceil(total-elapsed))+' restantes'
