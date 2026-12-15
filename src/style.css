@@ -103,3 +103,5 @@ progress::-webkit-progress-value{background:var(--accent)}
 }
 #figure{object-fit:contain;object-position:50% 90%;filter:drop-shadow(0 1px 1px #35170836)}
 .stage{background:linear-gradient(#fff9ee26,#f1d9bc22),var(--scene) center 90%/cover}
+.floor-link{background:#e8ebdc;border-color:#dbe0cc;color:#364831;margin:0 0 22px}
+.quick+.floor-link{margin:10px 0 0}

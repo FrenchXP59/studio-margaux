@@ -1,6 +1,8 @@
 # SOLÉA — Le studio de Margaux
 
-Prototype mobile en français de yoga et de renforcement. Deux entrées permettent de définir un parcours de six séances ou de composer une séance libre. Le lecteur anime trois mouvements, affiche le temps restant et propose un bilan local.
+Prototype mobile en français de yoga et de renforcement. Deux entrées permettent de définir un parcours de six séances ou de composer une séance libre. Le lecteur anime une séquence de yoga au sol et trois mouvements debout, affiche le temps restant et propose un bilan local.
+
+![Au rythme du souffle, séance assise](docs/ecrans/assise.jpg)
 
 ![Trois exercices sur la terrasse](docs/ecrans/mouvements.jpg)
 
@@ -17,7 +19,7 @@ npm test
 npm run build
 ```
 
-Ouvrir `dist/index.html` dans un navigateur. Choisir **Essayer le lecteur · 1 min** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
+Ouvrir `dist/index.html` dans un navigateur. Choisir **Yoga au sol · 1 min** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
 
 Ce prototype est destiné à une revue de l’interface. Les exercices et les programmes doivent encore être validés par un professionnel. Les bilans restent dans le stockage local du navigateur. Les tests WebKit et Chrome sur ordinateur ne remplacent pas une recette sur iPhone.
 
@@ -25,6 +27,7 @@ Ce prototype est destiné à une revue de l’interface. Les exercices et les pr
 
 - `src/engine.js` définit le déroulé et le minutage. Les tests sont dans `tests/`.
 - `src/pose.js` anime les deux vues peintes de Margaux à partir de `assets/margaux.webp` et `src/app.js` synchronise le lecteur.
+- `src/floor.js` anime la séance assise à partir de `assets/assise.webp`. Le temps de lecture pilote les articulations sans remise à zéro lors des changements de consigne.
 - `src/style.css` gère les formats portrait et paysage.
 - `assets/` contient les illustrations compressées. `build.js` les intègre dans le HTML autonome.
 - [Portrait](docs/visuels/01-Margaux.png) · [Terrasse](docs/visuels/02-Terrasse.png) · [Concept initial](docs/visuels/03-iPhone.png)

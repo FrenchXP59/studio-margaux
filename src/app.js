@@ -25,8 +25,9 @@ try {Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{volat
 function save(){
   try{localStorage.setItem(key,JSON.stringify(data))}catch{volatile=true}
 }
-const title=c=>c.minutes===1?'Un premier aperçu':names[c.kind]
-const info=c=>`${c.minutes===1?'Essai guidé':kinds[c.kind]} · ${c.minutes} min${c.minutes===1?'':c.gentle?' · Pauses longues':' · Pauses courtes'}`
+const title=c=>isFloor(c)?'Au rythme du souffle':isDemo(c)?'Un premier aperçu':names[c.kind]
+const info=c=>isFloor(c)?'Yoga au sol · 1 min · En miroir':`${c.minutes===1?'Essai guidé':kinds[c.kind]} · ${c.minutes} min${c.minutes===1?'':c.gentle?' · Pauses longues':' · Pauses courtes'}`
+const floorLink=()=>button('floor',icon('play')+'Yoga au sol · 1 min','secondary floor-link')
 const planNext=()=>data.plan?.items[data.plan.done]
 let page='home',origin='home',config={kind:0,minutes:5,gentle:false},draft={},review={}
 let current,started=0,running=false,raf,previousIndex=-1,lock,tip=false
@@ -48,7 +49,7 @@ function home(){
     '<h1>'+title(c)+'</h1><p>'+info(c)+'</p>'+
     (data.session?button('resume',icon('play')+'Reprendre la séance'):button('today',icon('play')+'Découvrir la séance'))+
     '<div class="quick">'+button('plan',icon('plan')+'Mon parcours','secondary')+button('studio',icon('studio')+'Séance libre','secondary')+'</div>'+
-    button('demo','Essayer le lecteur · 1 min','link')+'</section>','home')
+    floorLink()+button('demo','Essayer les mouvements debout · 1 min','link')+'</section>','home')
 }
 function plan(){
   const p=data.plan
@@ -63,19 +64,21 @@ function plan(){
 function settings(isPlan,stay=false){
   const c=draft
   draw(head(isPlan?'Mon point de départ':'Séance libre',isPlan?'plan':null)+'<section>'+
+    (!isPlan?floorLink():'')+
     choice(isPlan?'Par quoi veux-tu commencer ?':'Quelle pratique ?', 'kind',kinds.map((k,i)=>[i,k]),c.kind)+
     choice('Temps disponible','minutes',[5,8,10].map(n=>[n,n+' min']),c.minutes)+
     choice('Pauses entre les efforts','gentle',[[0,'20 secondes'],[1,'30 secondes']],+c.gentle)+
     '<div class="sheet">'+meta(isPlan?'Parcours · 6 séances':'Aujourd’hui')+'<h2>'+title(c)+'</h2><p>'+ (c.gentle?'30 s de mouvement, 30 s de pause.':'40 s de mouvement, 20 s de pause.')+' Échauffement et retour au calme inclus.</p></div>'+
     button(isPlan?'create':'preview',isPlan?'Créer mon parcours':'Voir ma séance')+
     (isPlan&&data.plan?'<p class="fine">Le nouveau parcours remplacera le précédent. Ton journal restera intact.</p>':'')+
-    (!isPlan?button('demo','Essayer le lecteur · 1 min','link'):'')+'</section>',isPlan?'plan':'studio',stay)
+    (!isPlan?button('demo','Essayer les mouvements debout · 1 min','link'):'')+'</section>',isPlan?'plan':'studio',stay)
 }
 function preview(){
   const steps=routine(config.kind,config.minutes,config.gentle)
   const blocked=data.session
   draw(head('Ta séance',origin)+'<section>'+meta(config.slot!=null?'Parcours · '+(config.slot+1)+' / 6':'Séance libre')+
-    '<h2>'+title(config)+'</h2><p>'+info(config)+'</p><p class="fine">Prototype à tester à l’écran.'+(config.kind===1?' Prévois une chaise stable pour les montées sur pointes.':'')+' Les mouvements et le programme restent à valider par un professionnel. Arrête en cas de douleur.</p>'+
+    '<h2>'+title(config)+'</h2><p>'+info(config)+'</p>'+
+    (isFloor(config)?'<p>Installe-toi en tailleur sur ton tapis. Suis Margaux comme dans un miroir, en respirant à ton rythme.</p>':'')+'<p class="fine">Prototype à tester à l’écran.'+(config.kind===1?' Prévois une chaise stable pour les montées sur pointes.':'')+' Les mouvements et le programme restent à valider par un professionnel. Arrête en cas de douleur.</p>'+
     (blocked?'<p>Une séance est déjà en pause.</p>'+button('resume','Reprendre la séance en cours'):button('start',icon('play')+'Commencer ma séance'))+
     '<h3>Déroulé · '+clock(duration(steps))+'</h3>'+
     steps.map(([id,n])=>`<details><summary>${moves[id][0]}<b>${clock(n)}</b></summary><p>${moves[id][2]}</p></details>`).join('')+'</section>')
@@ -83,7 +86,7 @@ function preview(){
 const feelings=['Fatiguée','Bien','Énergique'],efforts=['Facile','Juste bien','Difficile']
 function journal(){
   let h=data.history
-  const logged=h.filter(x=>x.config.minutes!==1)
+  const logged=h.filter(x=>!isDemo(x.config))
   draw(head('Mon journal')+'<section><div class="sheet">'+meta('Temps de pratique')+'<h2>'+clock(logged.reduce((a,x)=>a+x.actual,0))+' <small>min : s</small></h2><p>'+logged.filter(x=>x.complete).length+' séance(s) terminée(s) · hors essais</p></div>'+
     (h.length?h.map(x=>`<details><summary><span>${title(x.config)}<small>${new Date(x.date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})} · ${x.complete?'Terminée':'Partielle'}</small></span><b>${clock(x.actual)}</b></summary><p>${info(x.config)}<br>${feelings[x.feel]||'Ressenti non renseigné'} · ${efforts[x.effort]||'Effort non renseigné'}${x.pain===1?'<br>Gêne signalée':''}</p></details>`).join(''):
     '<p>Ton premier bilan apparaîtra ici après la séance.</p>'+button('studio','Choisir une séance'))+'</section>','log')
@@ -181,12 +184,14 @@ function paint(){
   const m=moves[p.id]
   if(changed){
     previousIndex=p.index
-    if(running)speak(m[0]+'. '+m[1])
+    if(running)speak(isFloor(config)?m[1]:m[0]+'. '+m[1])
     save()
   }
-  if(changed||!running||Math.floor(elapsed*30)!==lastFrame){
-    lastFrame=Math.floor(elapsed*30)
-    renderFigure($('#figure'),atlas,p.id,p.time,p.seconds)
+  const frame=Math.floor(elapsed*(isFloor(config)?60:30))
+  if(changed||!running||frame!==lastFrame){
+    lastFrame=frame
+    if(isFloor(config))renderSeated($('#figure'),seatedArt,elapsed)
+    else renderFigure($('#figure'),atlas,p.id,p.time,p.seconds)
     $('#figure').setAttribute('aria-label',m[0]+(['squat','heel'].includes(p.id)?' de profil':' de face'))
   }
   if(!running||changed||$('#time').textContent!==clock(Math.ceil(p.seconds-p.time))){
@@ -224,12 +229,12 @@ function finish(){
 function bilan(stay=false){
   const complete=!current.skipped&&current.elapsed>=current.total
   draw(head('Mon bilan')+'<section><div class="sheet">'+meta(complete?'Séance terminée':'Séance partielle')+
-    '<h2>'+title(config)+'</h2><p>'+clock(Math.floor(current.actual))+' de pratique'+(config.minutes===1?' · Essai':'')+'</p></div>'+
+    '<h2>'+title(config)+'</h2><p>'+clock(Math.floor(current.actual))+' de pratique'+(isDemo(config)?' · Essai':'')+'</p></div>'+
     choice('Comment te sens-tu ?','feel',feelings.map((v,i)=>[i,v]),review.feel)+
     choice('Et l’effort ?','effort',efforts.map((v,i)=>[i,v]),review.effort)+
     choice('Une gêne ou une douleur ?','pain',[[0,'Non'],[1,'Oui']],review.pain)+
     (review.pain?'<p>Arrête le mouvement concerné. En cas de douleur persistante, demande un avis médical.</p>':'')+
-    (review.effort===2&&!review.pain?'<p>Pour ta prochaine séance libre, tu peux choisir des pauses de 30 secondes.</p>':'')+
+    (review.effort===2&&!review.pain&&!isFloor(config)?'<p>Pour ta prochaine séance libre, tu peux choisir des pauses de 30 secondes.</p>':'')+
     button('record','Enregistrer mon bilan')+
     (current.elapsed<current.total?button('continue','Retour à la séance','link'):'')+button('discard','Quitter sans enregistrer','link')+'</section>',null,stay)
 }
@@ -255,9 +260,10 @@ root.addEventListener('click',e=>{
       if(data.plan&&!confirm('Remplacer ton parcours ? Le journal sera conservé.'))return
       data.plan={items:program(draft.kind,draft.minutes,draft.gentle),done:0}
       save();navigate('plan');break
-    case 'today':case 'preview':case 'demo':case 'slot':
+    case 'floor':case 'today':case 'preview':case 'demo':case 'slot':
       origin=page
-      if(a==='slot'){
+      if(a==='floor')config={...floorSession}
+      else if(a==='slot'){
         config={...data.plan.items[+k]}
         if(+k!==data.plan.done)delete config.slot
       }else if(a==='demo')config={kind:2,minutes:1}

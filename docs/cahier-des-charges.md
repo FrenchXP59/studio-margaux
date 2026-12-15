@@ -27,6 +27,20 @@ Ce document distingue les fonctions testables du prototype et les choix à valid
 - Afficher la durée totale, les éventuels accessoires et les précautions avant le départ. Prévoir une alternative ou expliquer qu’aucune combinaison ne correspond si les filtres sont incompatibles.
 - Le calendrier futur permet de déplacer une séance sans doubler une charge après une absence. Le bloc, le surf, le snowboard et l’équitation peuvent être consignés manuellement. Aucun accès automatique à une montre dans le prototype.
 
+### Yoga au sol · Au rythme du souffle
+
+Depuis l’accueil ou le Studio, la séance assise se déroule de face, en miroir. Les indications gauche et droite désignent le côté de la personne qui regarde l’écran. La voix facultative lit uniquement la consigne. La séance est enregistrée dans le journal et compte dans les minutes de pratique. Elle est indépendante du parcours et de l’essai debout.
+
+| Temps | Mouvement |
+| --- | --- |
+| 0 à 6 s | Installation en tailleur |
+| 6 à 18 s | Ouverture puis descente des deux bras |
+| 18 à 36 s | Bras gauche, inclinaison à droite, retour au centre |
+| 36 à 54 s | Bras droit, inclinaison à gauche, retour au centre |
+| 54 à 60 s | Retour au calme |
+
+Les dix consignes durent six secondes chacune. L’animation suit le temps total de la séance pour garder un mouvement continu entre les étapes. Le bassin reste fixe. Le coude du côté de l’appui se plie pendant que le poignet reste en place. La pause arrête le mouvement, la reprise conserve le même instant et les commandes de navigation vont directement au début de l’étape demandée.
+
 ### Construction et minutage
 
 Le parcours de démonstration tourne entre yoga debout, renforcement et séance mixte, deux fois chacun. Le choix du premier thème détermine l’ordre. Le contenu n’augmente pas encore en difficulté.
