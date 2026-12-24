@@ -1,6 +1,7 @@
-import {readFileSync as read, writeFileSync, mkdirSync} from 'node:fs'
+import {readFileSync as read, writeFileSync, mkdirSync,readdirSync} from 'node:fs'
 const source = name => read('src/'+name,'utf8')
-const script = ['engine','expression','detail','pose','floor','table','strength','passage','choreography','backup','light','terrace','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
+const script = ['engine','expression','detail','pose','floor','table','strength','passage','choreography','backup','light','terrace','audio','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
+const sounds=Object.fromEntries(readdirSync('assets/audio').sort().filter(f=>f.endsWith('.mp3')).map(f=>[f.slice(0,-4),read('assets/audio/'+f).toString('base64')]))
 const photos = ['01','02','patio'].map(n=>'data:image/jpeg;base64,'+read('assets/'+n+'.jpg').toString('base64'))
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',`<!doctype html>
@@ -10,6 +11,7 @@ writeFileSync('dist/index.html',`<!doctype html>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>SOLÉA · Le studio de Margaux</title><style>${source('style.css')}</style></head>
 <body><main id="root"></main><script>'use strict'
+const soundFiles = ${JSON.stringify(sounds)}
 const photos = ${JSON.stringify(photos)}
 const passageArt=new Image()
 passageArt.src="data:image/webp;base64,${read('assets/passage.webp').toString('base64')}"

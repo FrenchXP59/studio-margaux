@@ -1,6 +1,7 @@
 const root=document.querySelector('#root')
 const $=s=>document.querySelector(s)
 const icons={
+  wave:'M2 7Q5 4 9 7T16 7T22 7 M2 12Q5 9 9 12T16 12T22 12 M2 17Q5 14 9 17T16 17T22 17',
   home:'M3 11 12 3 21 11V21H15V14H9V21H3Z',
   plan:'M3 5H21V21H3Z M7 3V7 M17 3V7 M3 10H21 M8 15L11 18 16 13',
   studio:'M9 7 17 12 9 17Z M22 12A10 10 0 1 1 2 12A10 10 0 1 1 22 12',
@@ -20,7 +21,7 @@ const ib=(a,k,alt,cls='round')=>button(a,icon(k),cls,alt)
 const tabs=['home','plan','studio','log','me']
 const labels=['Accueil','Parcours','Studio','Journal','Profil']
 const key='solea.v1'
-let data={history:[],plan:null,voice:false,session:null},volatile=false
+let data={history:[],plan:null,voice:false,nature:false,session:null},volatile=false
 try {Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{volatile=true}
 function save(){
   try{localStorage.setItem(key,JSON.stringify(data))}catch{volatile=true}
@@ -110,7 +111,8 @@ function voiceButton(){
 }
 function profile(){
   draw(head('Mon profil')+'<div class="portrait"></div><section><h2>Margaux</h2><p>Yoga et renforcement · SOLÉA</p>'+
-    voiceButton()+'<p class="fine">La voix dépend des voix installées sur ton appareil.</p>'+
+    voiceButton()+button('nature',icon('wave')+'Sons de la terrasse · '+(data.nature?'activés':'désactivés'),'secondary')+
+    '<p class="fine">La voix de SOLÉA accompagne tes mouvements. Oiseaux, cigales, vagues et grillons suivent la lumière pendant la séance.</p>'+
     '<h3 id="light-title">Lumière de la terrasse</h3><div class="light-preview"></div>'+
     '<div class="choices light-options" role="group" aria-labelledby="light-title">'+
     Object.entries(lightNames).map(([id,name])=>'<button data-a="light:'+id+'" aria-pressed="'+(id===(data.light||'auto'))+'">'+name+'</button>').join('')+
@@ -124,13 +126,15 @@ function profile(){
     '<input hidden id="backupFile" type="file" accept=".json,application/json"><p class="fine">La sauvegarde contient tes ressentis en clair. Garde-la dans un emplacement privé. La séance en cours reste sur cet appareil.</p>'+
     button('erase','Effacer mes données','link')+'</section>','me')
 }
-function speak(text){
-  if(!data.voice||!window.speechSynthesis) return
-  speechSynthesis.cancel()
-  const msg=new SpeechSynthesisUtterance(text)
-  msg.lang='fr-FR'
-  speechSynthesis.speak(msg)
-}
+const soundscape=studioSound(soundFiles,()=>{
+  if(!$('#sound-error')){
+    const note=document.createElement('small')
+    note.id='sound-error'
+    note.role='status'
+    note.textContent='Son indisponible. Le guidage visuel reste actif.'
+    ;($('.panel')||$('section')||root).prepend(note)
+  }
+})
 async function awake(){
   try{
     if(!navigator.wakeLock)return
@@ -140,6 +144,7 @@ async function awake(){
   }catch{}
 }
 function begin(resume){
+  soundscape.stop()
   if(!resume){
     const steps=routine(config.kind,config.minutes,config.gentle)
     data.session={config,steps,total:duration(steps),elapsed:0,actual:0,skipped:false}
@@ -164,10 +169,13 @@ function begin(resume){
   else play()
 }
 function updateVoice(){
-  $('#audio').innerHTML=ib('voice',data.voice?'sound':'mute',data.voice?'Couper la voix':'Activer la voix','plain')
+  $('#audio').innerHTML=ib('voice',data.voice?'sound':'mute',data.voice?'Couper la voix':'Activer la voix','plain')+
+    ib('nature','wave',data.nature?'Couper les sons de la terrasse':'Activer les sons de la terrasse','plain')
+  for(const item of $('#audio').children)item.setAttribute('aria-pressed',String(!!data[item.dataset.a]))
 }
 function play(){
   tip=false
+  soundscape.start(data)
   running=true
   previousIndex=-1
   started=performance.now()
@@ -185,7 +193,7 @@ function pause(){
   cancelAnimationFrame(raf)
   if(running)advance()
   running=false
-  window.speechSynthesis?.cancel()
+  soundscape.suspend()
   lock?.release().catch(()=>{})
   lock=null
   save()
@@ -203,11 +211,11 @@ function paint(){
   const {steps,elapsed,total}=current
   const p=position(steps,elapsed)
   if(!p)return
+  if(running)soundscape.sync(p,data)
   const changed=previousIndex!==p.index
   const m=moves[p.id]
   if(changed){
     previousIndex=p.index
-    if(running)speak(config.kind>=3&&p.id!=='plank'?m[1]:m[0]+'. '+m[1])
     save()
   }
   const frame=Math.floor(elapsed*60)
@@ -245,6 +253,7 @@ function paint(){
 }
 function jump(dir){
   const was=running
+  soundscape.stop()
   pause()
   const p=position(current.steps,current.elapsed)
   if(!p){finish();return}
@@ -257,6 +266,7 @@ function jump(dir){
   else paint()
 }
 function finish(){
+  soundscape.stop()
   pause()
   current.reviewing=true
   page='review'
@@ -277,6 +287,7 @@ function bilan(stay=false){
     (current.elapsed<current.total?button('continue','Retour à la séance','link'):'')+button('discard','Quitter sans enregistrer','link')+'</section>',null,stay)
 }
 function navigate(a){
+  soundscape.stop()
   if(a==='studio'&&page!=='preview')draft={kind:2,minutes:5,gentle:false}
   page=a
   ;({home,plan,studio:()=>settings(false),log:journal,me:profile})[a]()
@@ -347,22 +358,29 @@ root.addEventListener('click',e=>{
       }
       break
     case 'voice':
-      if(!window.speechSynthesis){alert('Voix indisponible sur cet appareil.');return}
-      data.voice=!data.voice;save()
-      if(!data.voice)speechSynthesis.cancel()
-      else speak(page==='player'?$('#cue').textContent:'Bonjour Margaux. La voix est activée.')
-      if(page==='player')updateVoice();else profile()
+    case 'nature':
+      data[a]=!data[a]
+      save()
+      if(page==='player'){
+        updateVoice()
+        if(running){soundscape.start(data);paint()}
+        else soundscape.stop()
+      }else{
+        profile()
+        if(a==='voice'&&data.voice)soundscape.preview()
+        else soundscape.stop()
+      }
       break
     case 'backup':downloadBackup();break
     case 'restore':$('#backupFile').click();break
     case 'erase':
       if(confirm('Supprimer ton journal, tes réglages et ton parcours sur cet appareil ?')){
-        data={history:[],plan:null,voice:false,session:null};save();navigate('home')
+        data={history:[],plan:null,voice:false,nature:false,session:null};save();navigate('home')
       }break
   }
 })
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()})
-window.addEventListener('pagehide',()=>{if(running)pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(running)pause();else if(page!=='player')soundscape.stop()}})
+window.addEventListener('pagehide',()=>{if(running)pause();else soundscape.stop()})
 root.style.setProperty('--hero','url('+photos[1]+')')
 root.style.setProperty('--portrait','url('+photos[0]+')')
 root.style.setProperty('--scene','url('+photos[2]+')')

@@ -4,6 +4,10 @@ Prototype mobile en français de yoga et de renforcement. Le Studio propose des 
 
 ![La terrasse à 8 h, 13 h, 18 h 30 et 22 h](docs/ecrans/lumiere.jpg)
 
+Dans **Mon profil**, activer **Voix française** pour entendre le message de bienvenue. Les deux commandes du lecteur, haut-parleur et vagues, pilotent séparément le coaching et les sons de la terrasse. Les réglages sont conservés sur cet appareil.
+
+Les pistes originales créées avec Sound sont intégrées au HTML. Les consignes ont été découpées et ajustées par geste. Le niveau de la mer et des sons naturels baisse quand la voix intervient. La lecture fonctionne sans service vocal distant.
+
 Dans **Mon profil → Lumière de la terrasse**, laisser le mode automatique suivre l’heure locale ou conserver une des quatre ambiances. Le réglage reste sur cet appareil. La lumière fonctionne aussi lorsque la terrasse est fixe.
 
 ![Terrasse méditerranéenne, accueil et séance](docs/ecrans/terrasse.jpg)
@@ -39,7 +43,7 @@ npm test
 npm run build
 ```
 
-Ouvrir `dist/index.html` dans un navigateur. Dans le Studio, choisir **Force et douceur** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
+Ouvrir `dist/index.html` dans un navigateur. Dans le Studio, choisir **Force et douceur** puis **Commencer ma séance**. Le son est désactivé par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
 
 Ce prototype est destiné à une revue de l’interface. Les exercices et les programmes doivent encore être validés par un professionnel. Les bilans restent dans le stockage local du navigateur. Les tests WebKit et Chrome sur ordinateur ne remplacent pas une recette sur iPhone.
 

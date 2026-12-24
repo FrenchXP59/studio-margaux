@@ -129,3 +129,7 @@ progress::-webkit-progress-value{background:var(--accent)}
 .light-options button{padding-inline:10px}
 .light-options button:first-child{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){.terrace{display:none}}
+#audio{display:flex;flex-shrink:0}
+#audio button{width:44px;color:#786958}
+#audio [aria-pressed=true]{color:var(--moss);background:#e3e9d8;border-radius:50%}
+.secondary[data-a=nature]{margin-top:9px}

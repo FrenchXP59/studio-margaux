@@ -55,7 +55,7 @@ Pour la recette sur iPhone, contrôler les raccords du cou et des épaules, la v
 | Parcours | Six rendez-vous libres de date, alternance de trois thèmes, avancement enregistré | Calendrier modifiable, semaines de progression et récupération |
 | Studio | Séance ponctuelle sans incidence sur le parcours | Zones corporelles, intensité, exclusions, matériel, favoris et remplacement |
 | Préparation | Durée précise, étapes déroulantes, consignes, précautions | Aperçu animé de chaque exercice, variantes et matériel avant départ |
-| Lecteur | Animation de face et de profil, temps restant, voix facultative, pause, retour, saut, conseils | Coaching enregistré, décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
+| Lecteur | Animation de face et de profil, temps restant, coaching enregistré et sons de nature facultatifs, pause, retour, saut, conseils | Décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
 | Bilan | Ressenti, effort, gêne facultatifs. Temps effectif, statut, journal et graphique hebdomadaire | Note libre, filtres et évolution mensuelle |
 | Profil | Voix, accès au parcours, suppression locale, export et restauration | Personnalisation, préférences audio et confidentialité |
 
@@ -126,7 +126,9 @@ Objectif de durée après validation : 5, 10, 15, 20, 30, 45 et 60 minutes. Pré
 
 - Le prototype fonctionne sans serveur applicatif. La compilation Node produit un HTML autonome dans `dist`. Netlify doit servir uniquement ce répertoire via HTTPS. La publication du dépôt ne constitue pas un déploiement.
 - Stockage local du navigateur sous `solea.v1`. Données conservées sur l’appareil, sans compte, statistiques externes ou synchronisation. Les données ne suivent pas un changement d’appareil ou de domaine. Le comportement depuis un fichier local varie selon le navigateur.
-- La voix du système est facultative. Le traitement peut dépendre du service vocal de l’appareil. Ne transmettre aucune donnée de bilan à la synthèse vocale.
+- Les consignes françaises et les ambiances de Sound sont intégrées au fichier HTML. Aucune donnée de séance ne part vers un service vocal. La voix et la nature se règlent indépendamment dans le profil et le lecteur, avec mémorisation locale. Les deux sont désactivées au départ.
+- La mer reste en fond sonore. Les oiseaux du matin, les cigales de journée, le clapot de fin de journée et les grillons du soir suivent les mêmes fondus que la lumière. Une lumière choisie manuellement fixe aussi l’ambiance.
+- Les consignes suivent le début des gestes. Pour les bras debout, la première descente a sa propre consigne. Les cycles suivants se déroulent en silence vocal. Une relance accompagne les quatre dernières secondes avant la planche. La pause suspend aussi le son. Après rechargement, une consigne passée ne repart pas en plein geste.
 - Ne pas versionner de photographies personnelles, d’historique, de date de naissance ou de secrets. L’illustration approuvée est publique. Le journal reste accessible à toute personne disposant de la session du navigateur.
 - Le site HTTPS fournit un manifeste, des icônes et un cache versionné après ouverture en ligne. Tester l’installation et la mise à jour sur iPhone. Vérifier la lisibilité à deux mètres, VoiceOver, la taille du texte et la réduction des animations.
 - Garmin et l’assistant conversationnel restent optionnels. Étudier l’accès officiel, l’accord de l’utilisatrice et la révocation avant toute connexion.
