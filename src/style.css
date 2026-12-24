@@ -105,3 +105,5 @@ progress::-webkit-progress-value{background:var(--accent)}
 .stage{background:linear-gradient(#fff9ee26,#f1d9bc22),var(--scene) center 90%/cover}
 .floor-link{background:#e8ebdc;border-color:#dbe0cc;color:#364831;margin:0 0 22px}
 .quick+.floor-link{margin:10px 0 0}
+
+.yoga{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 15px}.yoga .floor-link{flex:1 1 144px;margin:0;padding:7px 3px;gap:4px;font-size:13px}

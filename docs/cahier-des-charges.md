@@ -27,6 +27,20 @@ Ce document distingue les fonctions testables du prototype et les choix à valid
 - Afficher la durée totale, les éventuels accessoires et les précautions avant le départ. Prévoir une alternative ou expliquer qu’aucune combinaison ne correspond si les filtres sont incompatibles.
 - Le calendrier futur permet de déplacer une séance sans doubler une charge après une absence. Le bloc, le surf, le snowboard et l’équitation peuvent être consignés manuellement. Aucun accès automatique à une montre dans le prototype.
 
+### Yoga au sol · Du chat à l’enfant
+
+La séance « Chat-vache » dure une minute et se regarde de profil. Elle est disponible depuis l’accueil et le Studio, indépendamment de la séance en tailleur. Le bilan s’enregistre dans le journal sans avancer le parcours.
+
+| Temps | Mouvement |
+| --- | --- |
+| 0 à 6 s | Installation à quatre pattes |
+| 6 à 30 s | Deux cycles de chat-vache, six secondes par phase |
+| 30 à 36 s | Retour au dos neutre |
+| 36 à 48 s | Recul du bassin puis posture de l’enfant |
+| 48 à 60 s | Redressement puis assise sur les talons |
+
+La colonne est animée par segments. Les genoux restent fixes et les poignets gardent leur point d’appui pendant les cycles. Les mains glissent ensuite vers l’avant puis quittent le tapis au redressement. Les contrôles numériques portent sur la continuité des positions. Les amplitudes et les consignes restent à valider avec un professionnel.
+
 ### Yoga au sol · Au rythme du souffle
 
 Depuis l’accueil ou le Studio, la séance assise se déroule de face, en miroir. Les indications gauche et droite désignent le côté de la personne qui regarde l’écran. La voix facultative lit uniquement la consigne. La séance est enregistrée dans le journal et compte dans les minutes de pratique. Elle est indépendante du parcours et de l’essai debout.

@@ -25,9 +25,9 @@ try {Object.assign(data,JSON.parse(localStorage.getItem(key)||'{}'))}catch{volat
 function save(){
   try{localStorage.setItem(key,JSON.stringify(data))}catch{volatile=true}
 }
-const title=c=>isFloor(c)?'Au rythme du souffle':isDemo(c)?'Un premier aperçu':names[c.kind]
-const info=c=>isFloor(c)?'Yoga au sol · 1 min · En miroir':`${c.minutes===1?'Essai guidé':kinds[c.kind]} · ${c.minutes} min${c.minutes===1?'':c.gentle?' · Pauses longues':' · Pauses courtes'}`
-const floorLink=()=>button('floor',icon('play')+'Yoga au sol · 1 min','secondary floor-link')
+const title=c=>isTable(c)?'Du chat à l’enfant':isFloor(c)?'Au rythme du souffle':isDemo(c)?'Un premier aperçu':names[c.kind]
+const info=c=>isTable(c)?'Yoga au sol · 1 min · Profil':isFloor(c)?'Yoga au sol · 1 min · En miroir':`${c.minutes===1?'Essai guidé':kinds[c.kind]} · ${c.minutes} min${c.minutes===1?'':c.gentle?' · Pauses longues':' · Pauses courtes'}`
+const floorLink=()=>'<div class="yoga">'+button('table',icon('play')+'Chat-vache · 1 min','secondary floor-link')+button('floor',icon('play')+'Tailleur · 1 min','secondary floor-link')+'</div>'
 const planNext=()=>data.plan?.items[data.plan.done]
 let page='home',origin='home',config={kind:0,minutes:5,gentle:false},draft={},review={}
 let current,started=0,running=false,raf,previousIndex=-1,lock,tip=false
@@ -78,7 +78,7 @@ function preview(){
   const blocked=data.session
   draw(head('Ta séance',origin)+'<section>'+meta(config.slot!=null?'Parcours · '+(config.slot+1)+' / 6':'Séance libre')+
     '<h2>'+title(config)+'</h2><p>'+info(config)+'</p>'+
-    (isFloor(config)?'<p>Installe-toi en tailleur sur ton tapis. Suis Margaux comme dans un miroir, en respirant à ton rythme.</p>':'')+'<p class="fine">Prototype à tester à l’écran.'+(config.kind===1?' Prévois une chaise stable pour les montées sur pointes.':'')+' Les mouvements et le programme restent à valider par un professionnel. Arrête en cas de douleur.</p>'+
+    (isTable(config)?'<p>Prépare ton tapis. Deux cycles de chat-vache précèdent la posture de l’enfant et le retour sur les talons.</p>':isFloor(config)?'<p>Installe-toi en tailleur sur ton tapis. Suis Margaux comme dans un miroir, en respirant à ton rythme.</p>':'')+'<p class="fine">Prototype à tester à l’écran.'+(config.kind===1?' Prévois une chaise stable pour les montées sur pointes.':'')+' Les mouvements et le programme restent à valider par un professionnel. Arrête en cas de douleur.</p>'+
     (blocked?'<p>Une séance est déjà en pause.</p>'+button('resume','Reprendre la séance en cours'):button('start',icon('play')+'Commencer ma séance'))+
     '<h3>Déroulé · '+clock(duration(steps))+'</h3>'+
     steps.map(([id,n])=>`<details><summary>${moves[id][0]}<b>${clock(n)}</b></summary><p>${moves[id][2]}</p></details>`).join('')+'</section>')
@@ -190,9 +190,10 @@ function paint(){
   const frame=Math.floor(elapsed*(isFloor(config)?60:30))
   if(changed||!running||frame!==lastFrame){
     lastFrame=frame
-    if(isFloor(config))renderSeated($('#figure'),seatedArt,elapsed)
+    if(isTable(config))renderTable($('#figure'),tableArt,atlas,elapsed)
+    else if(isFloor(config))renderSeated($('#figure'),seatedArt,elapsed)
     else renderFigure($('#figure'),atlas,p.id,p.time,p.seconds)
-    $('#figure').setAttribute('aria-label',m[0]+(['squat','heel'].includes(p.id)?' de profil':' de face'))
+    $('#figure').setAttribute('aria-label',m[0]+(isTable(config)||['squat','heel'].includes(p.id)?' de profil':' de face'))
   }
   if(!running||changed||$('#time').textContent!==clock(Math.ceil(p.seconds-p.time))){
     $('#step').textContent=(running?'Étape ':'Pause · ')+(p.index+1)+' / '+steps.length+' · '+clock(Math.ceil(total-elapsed))+' restantes'
@@ -260,9 +261,10 @@ root.addEventListener('click',e=>{
       if(data.plan&&!confirm('Remplacer ton parcours ? Le journal sera conservé.'))return
       data.plan={items:program(draft.kind,draft.minutes,draft.gentle),done:0}
       save();navigate('plan');break
-    case 'floor':case 'today':case 'preview':case 'demo':case 'slot':
+    case 'table':case 'floor':case 'today':case 'preview':case 'demo':case 'slot':
       origin=page
-      if(a==='floor')config={...floorSession}
+      if(a==='table')config={...tableSession}
+      else if(a==='floor')config={...floorSession}
       else if(a==='slot'){
         config={...data.plan.items[+k]}
         if(+k!==data.plan.done)delete config.slot

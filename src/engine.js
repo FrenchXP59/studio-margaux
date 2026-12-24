@@ -1,5 +1,13 @@
 // Durations are in seconds. All steps, including transitions, share a single timeline.
 export const moves = {
+  table:['À quatre pattes','Place les mains sous les épaules.','Pose les genoux sous les hanches, sur un tapis confortable.'],
+  cow:['La vache','Inspire et ouvre doucement la poitrine.','Garde les bras stables et le regard légèrement vers l’avant.'],
+  cat:['Le chat','Expire et arrondis le dos sans forcer.','Laisse la tête suivre le mouvement du dos.'],
+  level:['Dos neutre','Reviens doucement au centre.','Respire librement et répartis les appuis.'],
+  fold:['Vers les talons','Recule le bassin et allonge les bras.','Arrête la descente à une hauteur confortable.'],
+  child:['L’enfant','Relâche la nuque et respire librement.','Ne force pas le contact du front avec le tapis.'],
+  rise:['Redressement','Ramène les mains et redresse le buste.','Aide-toi des mains et remonte lentement.'],
+  heels:['Assise sur les talons','Relâche les épaules et retrouve ton souffle.','Choisis une autre assise si tes genoux sont inconfortables.'],
   seat:['Assise en tailleur','Installe-toi en tailleur, les épaules souples.','Tu peux t’asseoir sur une couverture pliée. Laisse les genoux descendre sans appuyer.'],
   openSky:['Ouverture des bras','Inspire et ouvre les deux bras vers le ciel.','Monte les bras à une hauteur confortable. Respire à ton rythme, sans retenir le souffle.'],
   floatDown:['Descente des bras','Expire et laisse les bras redescendre.','Garde le dos long. Pose le bout des doigts de chaque côté, sans chercher à toucher le sol.'],
@@ -19,12 +27,16 @@ export const moves = {
 }
 export const seatedSteps=['seat','openSky','floatDown','liftLeft','bendRight','settleRight','liftRight','bendLeft','settleLeft','still']
 export const floorSession={kind:3,minutes:1}
-export const isFloor=c=>c.kind===floorSession.kind
+export const tableSteps=['table','cow','cat','cow','cat','level','fold','child','rise','heels']
+export const tableSession={kind:4,minutes:1}
+export const isTable=c=>c.kind===tableSession.kind
+export const isFloor=c=>c.kind===floorSession.kind||isTable(c)
 export const isDemo=c=>c.minutes===1&&!isFloor(c)
 export const kinds = ['Yoga debout','Force & équilibre','Yoga et renfo']
 export const names = ['Réveil sous les oliviers','Des appuis solides','Entre terre et mer']
 export const periods = {reach:8,squat:6,heel:5}
 export function routine(kind, minutes, gentle=false){
+  if(kind===tableSession.kind)return tableSteps.map(id=>[id,6])
   if(kind===floorSession.kind) return seatedSteps.map(id=>[id,6])
   const pair=[['reach','ground'],['squat','heel'],['reach','squat']][kind]
   if(minutes===1) return [['ground',6],['reach',16],['rest',4],['squat',12],['rest',4],['heel',10],['calm',8]]
