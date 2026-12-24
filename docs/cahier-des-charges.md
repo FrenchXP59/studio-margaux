@@ -24,6 +24,12 @@ Chaque passage utilise quatre illustrations intermédiaires. Des mouvements arti
 
 Le profil permet de sauvegarder localement le journal et le parcours au format JSON. Le fichier contient les ressentis en clair et exclut la séance en cours et les réglages. La restauration demande confirmation avant remplacement.
 
+### Terrasse méditerranéenne
+
+Les deux illustrations d’origine ont des cadrages distincts. Chaque scène possède ses propres repères pour les branches, la toile, le cheval et les reflets. La brise anime les feuilles puis les ombres avec un retard de 0,35 seconde. Le voilage reste fixé aux extrémités. Les oreilles du cheval bougent séparément et la tête s’incline par intermittence.
+
+Le décor est actualisé au maximum 24 fois par seconde. Dans le lecteur, il suit la pause, les sauts et la reprise de la séance. Le choix « Terrasse fixe » du profil reste sur l’appareil. La préférence système de réduction des animations arrête le décor en conservant les démonstrations. Tester la fluidité et la consommation sur iPhone réel.
+
 ### Continuité du personnage
 
 Sur la vue latérale du retournement, la hanche et les appuis au sol restent fixes. La position du coude au premier plan découle des longueurs du bras et de l’avant-bras. Les changements de perspective entre les dessins utilisent encore de courts fondus.

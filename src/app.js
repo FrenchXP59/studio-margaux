@@ -39,6 +39,7 @@ const meta=s=>'<div class="meta">'+s+'</div>'
 function draw(html,tab,stay=false){
   root.className=tab?'withtabs':''
   root.innerHTML=(volatile?'<div class="notice">Stockage indisponible. Garde cette page ouverte.</div>':'')+html+(tab?nav(tab):'')
+  mountTerrace()
   if(!stay) window.scrollTo(0,0)
 }
 const row=(text,description,action,symbol='right')=>button(action,`<span>${text}<small>${description}</small></span>${icon(symbol)}`,'row')
@@ -110,6 +111,8 @@ function voiceButton(){
 function profile(){
   draw(head('Mon profil')+'<div class="portrait"></div><section><h2>Margaux</h2><p>Yoga et renforcement · SOLÉA</p>'+
     voiceButton()+'<p class="fine">La voix dépend des voix installées sur ton appareil.</p>'+
+    (reducedTerrace.matches?'<p class="fine">Terrasse fixe · La réduction des animations est activée sur cet appareil.</p>':
+      row('Terrasse '+(terraceEnabled()?'animée':'fixe'),data.stillTerrace?'Activer la brise et les reflets':'Immobiliser le décor sans changer la séance','terrace'))+
     row('Mon parcours','Changer de durée ou de pratique','plan')+
     '<h3>Sur cet appareil</h3><p class="fine" id="offline">'+offlineState()+'</p><p class="fine">Le journal et le parcours sont enregistrés dans ce navigateur uniquement. Un nettoyage du navigateur peut les supprimer.</p>'+
     row('Exporter ma sauvegarde','Journal et parcours · fichier JSON','backup')+
@@ -219,6 +222,8 @@ function paint(){
       shot.opacity=1
       if(shot.next)shot.mix=shot.mix<.5?0:1
     }
+    const terrace=$('.stage .terrace')
+    if(terrace)drawTerrace(terrace,elapsed)
     paintShot(canvas,shot)
     if(changed)canvas.setAttribute('aria-label',m[0])
   }
@@ -317,6 +322,11 @@ root.addEventListener('click',e=>{
       data.history.unshift({config,date:Date.now(),actual:Math.floor(current.actual),complete,...review})
       data.session=null;save();navigate('log');break
     }
+    case 'terrace':
+      if(!reducedTerrace.matches){
+        data.stillTerrace=!data.stillTerrace;save();profile()
+      }
+      break
     case 'voice':
       if(!window.speechSynthesis){alert('Voix indisponible sur cet appareil.');return}
       data.voice=!data.voice;save()

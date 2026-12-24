@@ -117,3 +117,11 @@ progress::-webkit-progress-value{background:var(--accent)}
 .week .today{color:var(--accent)}
 .week .today i{background:var(--accent)}
 #phase.change{top:4%;left:auto;right:4%;transform:none;font-size:clamp(21px,4vh,30px);font-variant-numeric:tabular-nums;padding:7px 14px;line-height:1.15}
+.hero,.strip{position:relative;overflow:hidden}
+.terrace{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 90%;pointer-events:none}
+.hero .terrace{object-position:50% 70%}
+.strip .terrace{object-position:50% 54%}
+.stage:has(.terrace)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff9ee26,#f1d9bc22)}
+.stage #figure,#phase{z-index:1}
+#figure{position:relative}
+@media(prefers-reduced-motion:reduce){.terrace{display:none}}

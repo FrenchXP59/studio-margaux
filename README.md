@@ -2,6 +2,10 @@
 
 Prototype mobile en français de yoga et de renforcement. Le Studio propose des séances libres, dont **Force et douceur** (10 min) et **Renfo au tapis** (3 min). Un parcours de six séances permet aussi de suivre sa progression.
 
+![Terrasse méditerranéenne, accueil et séance](docs/ecrans/terrasse.jpg)
+
+La terrasse s’anime sur l’accueil, dans le parcours et pendant les séances. Dans **Mon profil**, toucher **Terrasse animée** pour immobiliser le décor. La réduction des animations de l’appareil a priorité.
+
 ![Clignement, direction du regard et mouvements de la main](docs/ecrans/expressions.jpg)
 
 ![Visage, inclinaison assise et appuis latéraux](docs/ecrans/details.jpg)
@@ -43,6 +47,7 @@ Depuis le profil, exporter le parcours et le journal avant de changer de navigat
 
 ## Repères techniques
 
+- `src/terrace.js` anime les rameaux, le voilage, la lumière sur la mer, les ombres et le cheval. Le décor suit le temps écoulé pendant les séances.
 - `src/expression.js` synchronise les clignements, le regard et le mouvement des mains avec la séance. Observer les ouvertures de bras de Force et douceur entre 2 min 36 et 3 min.
 - `src/detail.js` calcule le coude pendant la bascule latérale, le retard des cheveux et les plis du débardeur. Le portrait assis sert de référence aux vues de face et de trois quarts.
 - `src/passage.js` anime les huit dessins de `assets/passage.webp`. Dans Force et douceur, observer la descente à 2 min et le retournement à 6 min 35.
