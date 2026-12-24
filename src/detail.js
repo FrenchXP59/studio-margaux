@@ -5,7 +5,7 @@ export function faceFrame([x,y],[rightX,rightY]){
   return {x,y,angle:Math.atan2(dy,dx)-Math.atan2(-11,64),scale:Math.hypot(dx,dy)/Math.hypot(64,11)}
 }
 let portrait
-function paintFeatures(g,eyes){
+function paintFeatures(g,eyes,model){
   if(!seatedArt.naturalWidth)return
   if(!portrait){
     portrait=document.createElement('canvas')
@@ -19,7 +19,9 @@ function paintFeatures(g,eyes){
   }
   const {x,y,angle,scale}=faceFrame(...eyes)
   g.save();g.translate(x,y);g.rotate(angle);g.scale(scale,scale)
-  g.drawImage(portrait,-56,-89);g.restore()
+  g.drawImage(portrait,-56,-89)
+  g.translate(-716,-126)
+  frontExpression(g,model);g.restore()
 }
 
 // Evaluate a damped follower directly from a short history of head angles.

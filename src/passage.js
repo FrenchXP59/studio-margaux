@@ -11,7 +11,8 @@ const passageCells=[
   [514,1180,510,356,1441,765,1.91]
 ]
 const passagePaths=new Map()
-function renderPassage(canvas,atlas,index,u){
+function renderPassage(canvas,atlas,index,u,clockTime=0){
+  const look=expressionAt(clockTime,0,0,index===2?1-u:0)
   const g=canvas.getContext('2d'),size=canvas.width
   g.resetTransform();g.clearRect(0,0,size,size)
   if(!atlas.naturalWidth)return
@@ -42,9 +43,14 @@ function renderPassage(canvas,atlas,index,u){
     }
     part(path,px,py,a)
     const eyes=index===2?[[197,474],[222,465]]:index===3?[[749,470],[774,466]]:index===6?[[67,1361],[76,1339]]:null
+    const profile={0:[273,115,-.24,10],1:[811,76,-.22,10],7:[580,1352,-1.16,12]}[index]
+    if(profile){
+      g.save();g.translate(px,py);g.rotate(a);g.translate(-px,-py)
+      eye(g,atlas,look,...profile,true);g.restore()
+    }
     if(eyes){
       g.save();g.translate(px,py);g.rotate(a);g.translate(-px,-py)
-      paintFeatures(g,eyes);g.restore()
+      paintFeatures(g,eyes,look);g.restore()
     }
   }
   switch(index){
@@ -87,7 +93,7 @@ function renderPassage(canvas,atlas,index,u){
       g.lineTo(737,1060);g.lineTo(690,1040);g.closePath();g.clip()
       g.drawImage(atlas,668,982,46,40,684,941,98,122);g.restore()
       part('M518 820H678L706 941L727 980L719 1049L689 1049L624 1020Q588 1002 579 980L561 973Z',0,0,0)
-      paintFeatures(g,[[588,899],[609,884]])
+      paintFeatures(g,[[588,899],[609,884]],look)
       folds(g,693,995,91,-.69,Math.sin(Math.PI*u),u)
       g.restore()
       segment(r.shoulder,[698,927],r.upper,'M660 918Q688 877 724 907L771 978Q777 1001 745 1010L691 957Z')

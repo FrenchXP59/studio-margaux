@@ -23,6 +23,7 @@ export function seatedRig(t){
     const delay=s<0?0:18
     const liftAt=u=>arc(u,6,11.9,12.3,17.9)+arc(u,18+delay,23.9+delay,31.2+delay,36+delay)
     const lift=liftAt(t)
+    const speed=(liftAt(t+.08)-liftAt(t-.08))/.056
     const shoulder=add(chest,rotate([s*(164-38*lift),6-27*lift],spine))
     const anchor=[766+s*380,679]
     const dx=s*(anchor[0]-shoulder[0]),dy=anchor[1]-shoulder[1]
@@ -38,12 +39,12 @@ export function seatedRig(t){
     const hand=blend(67,-88+s*spine*1.55,liftAt(t-.26))
     const elbow=add(shoulder,unit(s*a+(s<0?180:0),upper))
     const wrist=add(elbow,unit(s*b+(s<0?180:0),lower))
-    return {s,shoulder,elbow,wrist,a:s*a,b:s*b,hand:s*hand,lift,anchor}
+    return {s,shoulder,elbow,wrist,a:s*a,b:s*b,hand:s*hand,lift,speed,anchor}
   })
   return {arms,head,neck,spine,waist,chest,root,tilt,breathe}
 }
 const floorPaths=new Map()
-function renderSeated(canvas,sheet,t){
+function renderSeated(canvas,sheet,t,clockTime=t){
   const g=canvas.getContext('2d')
   const size=canvas.width
   const model=seatedRig(t)
@@ -81,7 +82,8 @@ function renderSeated(canvas,sheet,t){
   const trailing=hairSwing(at=>seatedRig(at).head,t)
   const tie=add(neck,rotate([56,-59],head))
   ponytail(g,atlas,tie,-24+trailing-.54*head+1.7*model.breathe,.91)
-  for(const {s,shoulder,elbow,wrist,a,b,hand,lift,anchor} of arms){
+  for(const arm of arms){
+    const {s,shoulder,elbow,a,b,lift,anchor}=arm
     const l=s<0
     shade(anchor[0]+s*69,834,104,19,.49*(1-lift))
     const shoulderLight=g.createRadialGradient(...shoulder,4,...shoulder,58)
@@ -100,9 +102,7 @@ function renderSeated(canvas,sheet,t){
     g.closePath()
     g.fill()
     // The wrist follows the forearm with a short delay, then unfolds.
-    piece([l?188:1342,342],wrist,hand,l?
-      'M0 293H184Q210 342 182 369H0Z':
-      'M1327 287H1536V396H1327Q1316 338 1327 287Z',l?[0,286,226,113]:[1299,284,237,117])
+    seatedHand(g,sheet,arm)
     piece([l?388:1144,344],elbow,b,l?
       'M181 303L336 287Q390 303 407 319C432 345 405 384 373 379L183 374Q165 336 181 303Z':
       'M1147 313L1327 290Q1344 339 1327 383L1146 382C1102 381 1103 313 1147 313Z',l?[150,273,300,146]:[1083,268,283,150])
@@ -112,6 +112,10 @@ function renderSeated(canvas,sheet,t){
   }
   // The head, chest, lumbar spine and pelvis pivot independently.
   piece([766,253],neck,head,'M599 0H908V281L851 291L814 265L700 275L599 283Z',[595,0,330,303])
+  const track=arms.map(a=>a.lift+.14*a.speed)
+  g.save();g.translate(...neck);g.rotate(head*radians);g.translate(-766,-253)
+  frontExpression(g,expressionAt(clockTime,Math.max(...track),track[1]-track[0]))
+  g.restore()
   piece([766,345],chest,spine,'M638 309L689 281L717 239L821 232L853 283L896 310Q925 361 903 458L916 594Q765 632 616 595L629 453Q611 368 638 309Z',[556,228,417,412])
   piece([766,706],root,tilt*.46,'M618 545Q766 524 910 545L936 749H592Z',[577,520,365,243])
   const gather=add(root,rotate([0,-105],tilt*.46))

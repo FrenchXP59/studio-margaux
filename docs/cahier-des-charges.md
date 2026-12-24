@@ -30,6 +30,8 @@ Sur la vue latérale du retournement, la hanche et les appuis au sol restent fix
 
 Les traits de face et de trois quarts reprennent le portrait assis, aligné sur les yeux avec une échelle uniforme. Les profils conservent leurs dessins propres. Le mouvement des cheveux dépend des angles de tête pendant les 460 millisecondes précédentes. Les plis suivent la respiration et l’inclinaison. Sur le dos, la respiration reste continue entre le pont, la récupération et la marche.
 
+Le lecteur anime les paupières selon une série irrégulière répétée toutes les 61 secondes. Les deux images d’un fondu suivent la même horloge. Les sourcils et les commissures du sourire varient légèrement. En tailleur, le regard suit le bras levé. Le poignet, le pouce et les deux segments du groupe de doigts se relâchent pendant les levées. Le mouvement supplémentaire cesse quand la main reprend appui.
+
 Pour la recette sur iPhone, contrôler les raccords du cou et des épaules, la visibilité des doigts et la fluidité du retournement entre 6 min 41 et 6 min 45 dans Force et douceur.
 
 ## 2. Parcours utilisatrice

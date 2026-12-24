@@ -30,7 +30,7 @@ export function tableRig(t,breath=t){
   return {knee,hip,thigh,spine,angle,bend,shoulder,palm,arm,head,rise,fold,cow,cat}
 }
 const tableCuts=new Map()
-function renderTable(canvas,img,face,t,breath=t,rate=1){
+function renderTable(canvas,img,face,t,breath=t,rate=1,clockTime=t){
   const g=canvas.getContext('2d'),n=canvas.width
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n)
   if(!img.naturalWidth||!face.naturalWidth)return
@@ -79,6 +79,9 @@ function renderTable(canvas,img,face,t,breath=t,rate=1){
   const lag=hairSwing(at=>tableRig(t+(at-t)*rate).head,t)
   ponytail(g,face,tie,head*.18+lag+2*Math.sin(breath*Math.PI/3),1.18)
   bone(neck,[112,270],head,'M0 0H271V220L159 250L149 310L84 299L87 209L55 198L0 140Z',[0,0,275,408],face,1.28)
+  g.save();g.translate(...neck);g.rotate(head*r);g.scale(1.28,1.28);g.translate(-112,-270)
+  eye(g,face,expressionAt(clockTime,0,0,Math.min(1,head/80)),198,125,-.33,20,true)
+  g.restore()
   bone(palm,[1231,831],49*rise,'M1209 823L1259 823L1300 813L1453 813V886H1192Z',[1180,780,290,107])
   bone(shoulder,[1231,341],arm-90,'M1168 339Q1169 258 1233 269Q1309 277 1298 363L1290 767L1271 818Q1245 863 1207 831L1175 742L1176 389Z',[1162,250,156,591])
 }

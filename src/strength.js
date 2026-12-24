@@ -80,6 +80,7 @@ function renderStrength(canvas,img,id,time,depth=0,clockTime=time){
   g.save();g.translate(30,-11);g.filter='brightness(.79)';leg(legs[1]);g.restore()
 
   draw([0,0],[0,0],0,'M47 196H398L479 430L409 519H50Z',[41,180,450,359])
+  eye(g,img,expressionAt(clockTime),266,299,-1.07,19,true)
   g.save();g.translate(...shoulder);g.rotate(angle);g.translate(-449,-436)
   const cloth=g.createLinearGradient(0,394,0,511)
   cloth.addColorStop(0,'#645a37');cloth.addColorStop(1,'#362f20')

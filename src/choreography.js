@@ -63,12 +63,12 @@ export function shotAt(steps,p){
 }
 
 function drawPose(canvas,shot){
-  const {view,move,at,seconds,depth}=shot
-  if(view==='passage')renderPassage(canvas,passageArt,move,at)
-  else if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath,shot.rate)
-  else if(view==='seated')renderSeated(canvas,seatedArt,at)
+  const {view,move,at,seconds,depth,clockTime}=shot
+  if(view==='passage')renderPassage(canvas,passageArt,move,at,clockTime)
+  else if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath,shot.rate,clockTime)
+  else if(view==='seated')renderSeated(canvas,seatedArt,at,clockTime)
   else if(view==='strength')renderStrength(canvas,strengthArt,move,at,depth,shot.clockTime)
-  else renderFigure(canvas,atlas,move,at,seconds)
+  else renderFigure(canvas,atlas,move,at,seconds,clockTime)
 }
 
 let passageLayer
