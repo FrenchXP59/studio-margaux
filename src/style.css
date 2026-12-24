@@ -118,10 +118,14 @@ progress::-webkit-progress-value{background:var(--accent)}
 .week .today i{background:var(--accent)}
 #phase.change{top:4%;left:auto;right:4%;transform:none;font-size:clamp(21px,4vh,30px);font-variant-numeric:tabular-nums;padding:7px 14px;line-height:1.15}
 .hero,.strip{position:relative;overflow:hidden}
-.terrace{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 90%;pointer-events:none}
-.hero .terrace{object-position:50% 70%}
-.strip .terrace{object-position:50% 54%}
-.stage:has(.terrace)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff9ee26,#f1d9bc22)}
+.landscape{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 90%;pointer-events:none}
+.hero .landscape{object-position:50% 70%}
+.strip .landscape{object-position:50% 54%}
+.stage:has(.landscape)::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#fff9ee12,#f1d9bc0c)}
 .stage #figure,#phase{z-index:1}
-#figure{position:relative}
+#figure{position:relative;filter:var(--tone,brightness(1)) drop-shadow(0 1px 1px #35170836)}
+.light-preview{position:relative;overflow:hidden;border-radius:16px;margin:12px 0;aspect-ratio:1.75;background:var(--scene) center 55%/cover}
+.light-preview .landscape{object-position:center 55%}
+.light-options button{padding-inline:10px}
+.light-options button:first-child{flex-basis:100%}
 @media(prefers-reduced-motion:reduce){.terrace{display:none}}

@@ -30,6 +30,12 @@ Les deux illustrations d’origine ont des cadrages distincts. Chaque scène pos
 
 Le décor est actualisé au maximum 24 fois par seconde. Dans le lecteur, il suit la pause, les sauts et la reprise de la séance. Le choix « Terrasse fixe » du profil reste sur l’appareil. La préférence système de réduction des animations arrête le décor en conservant les démonstrations. Tester la fluidité et la consommation sur iPhone réel.
 
+### Lumière de la terrasse
+
+Par défaut, l’heure locale de l’appareil détermine les transitions, sans géolocalisation. Les horaires sont des choix artistiques identiques toute l’année. Le matin apparaît progressivement de 5 h à 7 h 30. De 8 h à 11 h, la lumière rejoint celle de l’illustration d’origine. La lumière dorée apparaît de 15 h 30 à 18 h 30, puis le bleu du soir et les lanternes prennent le relais jusqu’à 21 h. L’ambiance nocturne reste stable jusqu’à 5 h.
+
+L’application vérifie l’heure toutes les 15 secondes sur les écrans actifs. Le chronomètre des mouvements reste indépendant. Le profil propose un aperçu et quatre ambiances fixes en plus du mode automatique. Les choix sont conservés dans le navigateur. Les réglages de réduction des animations préservent les couleurs et désactivent le fondu de sélection.
+
 ### Continuité du personnage
 
 Sur la vue latérale du retournement, la hanche et les appuis au sol restent fixes. La position du coude au premier plan découle des longueurs du bras et de l’avant-bras. Les changements de perspective entre les dessins utilisent encore de courts fondus.

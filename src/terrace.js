@@ -77,8 +77,8 @@ function oliveBoughs(g,plate,layout,t){
     g.restore()
   })
 }
-function seaLight(g,layout,t){
-  g.save();g.fillStyle='#fffee3'
+function seaLight(g,layout,t,light){
+  g.save();g.fillStyle='rgb('+Math.round(255-59*light.night)+','+Math.round(254-33*light.night)+','+Math.round(227+28*light.night)+')'
   for(const [l,y,r,b] of layout.water){
     const count=Math.ceil((r-l)*(b-y)/155)
     for(let i=0;i<count;i++){
@@ -89,7 +89,7 @@ function seaLight(g,layout,t){
       const glint=Math.max(0,Math.sin(phase))**5
       if(glint<.01)continue
       const a=x+Math.sin(phase*.51)*3, v=y+depth*(b-y)+Math.cos(phase)*.7
-      g.globalAlpha=glint*(.27+.25*depth)
+      g.globalAlpha=glint*(.27+.25*depth)*(1-.57*light.night)
       g.beginPath();g.ellipse(a,v,(2+5*glint)*(.5+depth*.55),.55+glint*.56,0,0,Math.PI*2);g.fill()
       if(glint>.65){g.globalAlpha*=.57;g.fillRect(a-5,v+2,4,1)}
     }
@@ -135,7 +135,7 @@ function makeShade(){
   c.filter='blur(2.6px)';c.drawImage(stamp,0,0)
   return blurred
 }
-function stoneShadows(g,layout,shade,m){
+function stoneShadows(g,layout,shade,m,light){
   const y=layout.floor
   g.save()
   g.beginPath()
@@ -146,7 +146,7 @@ function stoneShadows(g,layout,shade,m){
     g.moveTo(76,810);g.lineTo(390,800);g.lineTo(962,837);g.lineTo(1024,944);g.lineTo(1080,956);g.lineTo(1080,1080);g.lineTo(0,1080);g.lineTo(0,918)
   }
   g.closePath();g.clip()
-  g.globalAlpha=.38+.07*m.wind
+  g.globalAlpha=(.38+.07*m.wind)*(1-.75*light.night)
   g.drawImage(shade,-36+12*m.shade,y-22+5*m.wind,1150,390)
   g.restore()
 }
@@ -154,17 +154,22 @@ function createTerrace(image,home=false){
   const layout=terraceLayouts[home?1:0],rows=fabricStrips(layout.cloth)
   const plate=document.createElement('canvas')
   plate.width=1080;plate.height=layout.height
-  plate.getContext('2d').drawImage(image,0,0,1080,layout.height)
+  let previous
   const shade=makeShade()
-  return (canvas,t)=>{
+  return (canvas,t,light=daylight(13),still=false)=>{
+    if(!previous||['morning','gold','night'].some(k=>light[k]!==previous[k])){
+      lightTerrace(plate.getContext('2d'),image,home,light)
+      previous=light
+    }
     const g=canvas.getContext('2d')
     const m=courtyardAt(t)
     g.drawImage(plate,0,0)
+    if(still)return
     drawLinen(g,plate,rows,t)
     oliveBoughs(g,plate,layout,t)
-    seaLight(g,layout,t)
+    seaLight(g,layout,t,light)
     horseMotion(g,plate,layout,m)
-    stoneShadows(g,layout,shade,m)
+    stoneShadows(g,layout,shade,m,light)
   }
 }
 
@@ -172,9 +177,10 @@ function createTerrace(image,home=false){
 // their own frame callback. The static CSS image remains until decoding ends.
 const reducedTerrace=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
 const landscapes=[]
-let terraceFrame=0
+let terraceFrame=0,lightTimer=0
 function terraceEnabled(){return !data.stillTerrace&&!reducedTerrace.matches}
 function drawTerrace(canvas,seconds){
+  const still=!terraceEnabled()
   const key=canvas.height===1350?1:0
   if(!landscapes[key]){
     const img=new Image()
@@ -182,24 +188,45 @@ function drawTerrace(canvas,seconds){
     landscapes[key]={img}
   }
   const layer=landscapes[key]
-  if(!layer.img.naturalWidth)return
-  const frame=Math.floor(seconds*24)
-  if(canvas.terraceTick===frame)return
+  if(!layer.img.naturalWidth){
+    layer.img.onload=()=>{if(canvas.isConnected)drawTerrace(canvas,seconds)}
+    return
+  }
+  const frame=still?0:Math.floor(seconds*24)
+  const minute=Math.floor(Date.now()/15000)
+  if(canvas.terraceMinute!==minute){
+    canvas.terraceMinute=minute
+    canvas.light=localLight(data.light)
+    const player=canvas.parentElement?.querySelector('#figure')
+    if(player)player.style.setProperty('--tone',figureLight(canvas.light))
+  }else if(canvas.terraceTick===frame)return
   canvas.terraceTick=frame
   layer.render??=createTerrace(layer.img,!!key)
-  layer.render(canvas,frame/24)
+  layer.render(canvas,frame/24,canvas.light,still)
+  if(canvas.previousLight){
+    const u=Math.min(1,(performance.now()-canvas.switchTime)/1350)
+    const g=canvas.getContext('2d')
+    g.save();g.globalAlpha=1-u*u*(3-2*u);g.drawImage(canvas.previousLight,0,0);g.restore()
+    if(u===1)canvas.previousLight=null
+  }
 }
 function mountTerrace(){
   cancelAnimationFrame(terraceFrame)
-  root.querySelector('.terrace')?.remove()
-  const host=root.querySelector('.hero,.strip,.stage')
-  if(!host||!terraceEnabled())return
+  clearInterval(lightTimer)
+  root.querySelector('canvas.landscape')?.remove()
+  const host=root.querySelector('.hero,.strip,.stage,.light-preview')
+  if(!host)return
   const canvas=document.createElement('canvas')
-  canvas.className='terrace';canvas.setAttribute('aria-hidden','true')
+  canvas.className=terraceEnabled()?'landscape terrace':'landscape';canvas.setAttribute('aria-hidden','true')
   canvas.width=1080;canvas.height=host.matches('.hero')?1350:1080
   host.prepend(canvas)
   if(host.matches('.stage')){
     drawTerrace(canvas,current.elapsed)
+    return
+  }
+  if(!terraceEnabled()){
+    drawTerrace(canvas,0)
+    lightTimer=setInterval(()=>drawTerrace(canvas,0),15000)
     return
   }
   const start=performance.now()

@@ -111,6 +111,10 @@ function voiceButton(){
 function profile(){
   draw(head('Mon profil')+'<div class="portrait"></div><section><h2>Margaux</h2><p>Yoga et renforcement · SOLÉA</p>'+
     voiceButton()+'<p class="fine">La voix dépend des voix installées sur ton appareil.</p>'+
+    '<h3 id="light-title">Lumière de la terrasse</h3><div class="light-preview"></div>'+
+    '<div class="choices light-options" role="group" aria-labelledby="light-title">'+
+    Object.entries(lightNames).map(([id,name])=>'<button data-a="light:'+id+'" aria-pressed="'+(id===(data.light||'auto'))+'">'+name+'</button>').join('')+
+    '</div><p class="fine">En mode automatique, la lumière suit l’heure de ton téléphone.</p>'+
     (reducedTerrace.matches?'<p class="fine">Terrasse fixe · La réduction des animations est activée sur cet appareil.</p>':
       row('Terrasse '+(terraceEnabled()?'animée':'fixe'),data.stillTerrace?'Activer la brise et les reflets':'Immobiliser le décor sans changer la séance','terrace'))+
     row('Mon parcours','Changer de durée ou de pratique','plan')+
@@ -222,7 +226,7 @@ function paint(){
       shot.opacity=1
       if(shot.next)shot.mix=shot.mix<.5?0:1
     }
-    const terrace=$('.stage .terrace')
+    const terrace=$('.stage .landscape')
     if(terrace)drawTerrace(terrace,elapsed)
     paintShot(canvas,shot)
     if(changed)canvas.setAttribute('aria-label',m[0])
@@ -322,6 +326,21 @@ root.addEventListener('click',e=>{
       data.history.unshift({config,date:Date.now(),actual:Math.floor(current.actual),complete,...review})
       data.session=null;save();navigate('log');break
     }
+    case 'light':
+      if(Object.hasOwn(lightNames,k)){
+        data.light=k;save()
+        for(const item of root.querySelectorAll('.light-options button'))item.setAttribute('aria-pressed',String(item===btn))
+        const canvas=$('.light-preview canvas')
+        if(terraceEnabled()&&canvas.light){
+          canvas.previousLight=document.createElement('canvas')
+          canvas.previousLight.width=canvas.previousLight.height=1080
+          canvas.previousLight.getContext('2d').drawImage(canvas,0,0)
+          canvas.switchTime=performance.now()
+        }
+        canvas.terraceMinute=null
+        drawTerrace(canvas,canvas.terraceTick/24||0)
+      }
+      break
     case 'terrace':
       if(!reducedTerrace.matches){
         data.stillTerrace=!data.stillTerrace;save();profile()

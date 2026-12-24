@@ -1,6 +1,6 @@
 import {readFileSync as read, writeFileSync, mkdirSync} from 'node:fs'
 const source = name => read('src/'+name,'utf8')
-const script = ['engine','expression','detail','pose','floor','table','strength','passage','choreography','backup','terrace','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
+const script = ['engine','expression','detail','pose','floor','table','strength','passage','choreography','backup','light','terrace','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
 const photos = ['01','02','patio'].map(n=>'data:image/jpeg;base64,'+read('assets/'+n+'.jpg').toString('base64'))
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',`<!doctype html>
