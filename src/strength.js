@@ -32,10 +32,11 @@ export function strengthRig(id,t){
   })}
 }
 const strengthMasks=new Map()
-function renderStrength(canvas,img,id,time,depth=0){
+function renderStrength(canvas,img,id,time,depth=0,clockTime=time){
   const g=canvas.getContext('2d'),n=canvas.width
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n)
   if(!img.naturalWidth)return
+  const inhale=.5-.5*Math.cos(clockTime*2*Math.PI/5)
   const plank=id==='plank'||id==='prepare'
   const scale=n*(plank?.00060:.00066)
   g.setTransform(scale,0,0,scale,n/2,n*.905)
@@ -62,6 +63,9 @@ function renderStrength(canvas,img,id,time,depth=0){
     draw(ankle,ankle,shin,'M1010 732H1370L1449 829Q1462 895 1384 878L1280 920L1073 856Q990 848 1010 732Z',[1000,725,467,202])
     draw(hip,[753,759],thigh,'M694 643L1045 728Q1170 813 1085 849Q1056 862 1014 866L685 902Z',[680,634,465,280])
     draw(shoulder,[405,720],trunk,'M46 557H793Q912 742 792 866H442L426 810L356 778L304 785L297 826H40Z',[32,552,860,320])
+    g.save();g.translate(...shoulder);g.rotate(trunk)
+    folds(g,186,48,120,-Math.PI/2,2*inhale-1,depth)
+    g.restore()
     draw(elbow,elbow,humerus,'M314 739L314 683Q405 600 482 700L424 938Q403 990 329 952L321 796Z',[302,630,190,355])
     draw(elbow,elbow,0,'M40 895L279 898L353 905Q409 916 409 985H42Z',[34,887,395,110])
     return
@@ -80,9 +84,18 @@ function renderStrength(canvas,img,id,time,depth=0){
   const cloth=g.createLinearGradient(0,394,0,511)
   cloth.addColorStop(0,'#645a37');cloth.addColorStop(1,'#362f20')
   g.fillStyle=cloth;g.beginPath();g.moveTo(420,420);g.lineTo(834,365);g.lineTo(855,488);g.quadraticCurveTo(604,478,460,506);g.fill()
+  g.save();g.clip();g.globalAlpha=.64
+  g.drawImage(img,543,349,240,64,419,392,450,119)
+  g.restore()
   g.fillStyle='#393321';g.beginPath();g.ellipse(895,414,102,81,0,0,Math.PI*2);g.fill()
   g.restore()
+  // Rib cage expands about the shoulder. The pelvis, hands and head stay anchored.
+  g.save();g.translate(...shoulder);g.rotate(angle);g.scale(1,1+.055*inhale);g.rotate(-angle);g.translate(-449,-436)
   draw(shoulder,shoulder,angle,'M372 437L474 299L831 293L882 360Q930 401 895 459L663 452L540 413L461 395L424 475Z',[362,248,610,235])
+  g.restore()
+  g.save();g.translate(...shoulder);g.rotate(angle)
+  folds(g,235,-56,107,-Math.PI/2,2*inhale-1,lift)
+  g.restore()
   leg(legs[0])
   draw([0,0],[0,0],0,'M384 441Q450 322 541 418L667 454L743 445L871 469L1003 486L1071 505V532H377Z',[370,341,720,196])
 }

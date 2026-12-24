@@ -116,8 +116,10 @@ function renderFigure(canvas,atlas,id,time,length){
     local([798,668-rise*.3],0,[798,668],()=>{
       cut('M642 676L681 590L691 458Q709 352 711 285L753 230L855 230L898 288Q896 357 913 458L914 535L938 654L940 686H645Z',645,233,300,478)
     })
+    folds(ctx,799,533-rise,180,0,breath,lift*.4)
     local([794,238-rise],.85*breath,[794,238],()=>{
       cut('M644 0H934V255L867 273L848 245L756 251L723 264L652 244Z',645,0,290,285)
+      paintFeatures(ctx,[[733,133],[782,115]])
     })
     return
   }
@@ -182,10 +184,8 @@ function renderFigure(canvas,atlas,id,time,length){
   const neck=turn(shoulder,trunk,[6,-73])
   // A small pendulum follows the head rather than rotating the ponytail with the back.
   const hairRoot=turn(neck,trunk*.44,[-53,-66])
-  const lag=-squat*9+2.6*Math.sin(2*Math.PI*m.phase)
-  local(hairRoot,lag,[59,198],()=>{
-    cut('M4 197Q43 187 74 195L88 242L52 293L35 395H0Z',0,180,92,221)
-  })
+  const lag=hairSwing(t=>sideSkeleton(id,motion(id,Math.max(0,t),length)).trunk,time)
+  ponytail(ctx,atlas,hairRoot,lag-8*squat+1.6*m.breath,1)
   local(neck,trunk*.44,[112,264],()=>{
     cut('M0 0H271V254L157 291L85 266L49 287L15 236H0Z',0,0,276,425)
   })

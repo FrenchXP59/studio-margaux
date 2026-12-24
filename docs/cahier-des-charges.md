@@ -24,6 +24,14 @@ Chaque passage utilise quatre illustrations intermédiaires. Des mouvements arti
 
 Le profil permet de sauvegarder localement le journal et le parcours au format JSON. Le fichier contient les ressentis en clair et exclut la séance en cours et les réglages. La restauration demande confirmation avant remplacement.
 
+### Continuité du personnage
+
+Sur la vue latérale du retournement, la hanche et les appuis au sol restent fixes. La position du coude au premier plan découle des longueurs du bras et de l’avant-bras. Les changements de perspective entre les dessins utilisent encore de courts fondus.
+
+Les traits de face et de trois quarts reprennent le portrait assis, aligné sur les yeux avec une échelle uniforme. Les profils conservent leurs dessins propres. Le mouvement des cheveux dépend des angles de tête pendant les 460 millisecondes précédentes. Les plis suivent la respiration et l’inclinaison. Sur le dos, la respiration reste continue entre le pont, la récupération et la marche.
+
+Pour la recette sur iPhone, contrôler les raccords du cou et des épaules, la visibilité des doigts et la fluidité du retournement entre 6 min 41 et 6 min 45 dans Force et douceur.
+
 ## 2. Parcours utilisatrice
 
 | Étape | Prototype interactif | Version cible |

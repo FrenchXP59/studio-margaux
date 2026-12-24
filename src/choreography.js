@@ -9,7 +9,7 @@ const ease=u=>{
 export function shotAt(steps,p){
   const [scene,time]=sceneAt(steps,p)
   const {id,time:t,seconds:n,index}=p
-  const shot=(view,move,at,depth=0,seconds=n)=>({view,move,at,depth,seconds,opacity:1})
+  const shot=(view,move,at,depth=0,seconds=n)=>({view,move,at,depth,seconds,clockTime:p.start+t,opacity:1})
   const plank=d=>shot('strength','plank',p.start+t,d)
   const seated=at=>shot('seated','seat',at)
   const table=at=>shot('table','table',at)
@@ -43,6 +43,7 @@ export function shotAt(steps,p){
     const rate=id==='kneel'?.8:1.12
     const entry=table(Math.max(36,60-t*rate))
     entry.breath=t
+    entry.rate=-rate
     if(id==='kneel')return cut(seated(60+t),entry,3)
     return cut(entry,plank(1),23)
   }
@@ -64,9 +65,9 @@ export function shotAt(steps,p){
 function drawPose(canvas,shot){
   const {view,move,at,seconds,depth}=shot
   if(view==='passage')renderPassage(canvas,passageArt,move,at)
-  else if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath)
+  else if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath,shot.rate)
   else if(view==='seated')renderSeated(canvas,seatedArt,at)
-  else if(view==='strength')renderStrength(canvas,strengthArt,move,at,depth)
+  else if(view==='strength')renderStrength(canvas,strengthArt,move,at,depth,shot.clockTime)
   else renderFigure(canvas,atlas,move,at,seconds)
 }
 

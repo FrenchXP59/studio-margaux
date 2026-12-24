@@ -78,6 +78,9 @@ function renderSeated(canvas,sheet,t){
   shade(712,919,647,73,.52)
   shade(761,985,370,42,.61)
   shade(588,949,460,60,.26)
+  const trailing=hairSwing(at=>seatedRig(at).head,t)
+  const tie=add(neck,rotate([56,-59],head))
+  ponytail(g,atlas,tie,-24+trailing-.54*head+1.7*model.breathe,.91)
   for(const {s,shoulder,elbow,wrist,a,b,hand,lift,anchor} of arms){
     const l=s<0
     shade(anchor[0]+s*69,834,104,19,.49*(1-lift))
@@ -111,5 +114,7 @@ function renderSeated(canvas,sheet,t){
   piece([766,253],neck,head,'M599 0H908V281L851 291L814 265L700 275L599 283Z',[595,0,330,303])
   piece([766,345],chest,spine,'M638 309L689 281L717 239L821 232L853 283L896 310Q925 361 903 458L916 594Q765 632 616 595L629 453Q611 368 638 309Z',[556,228,417,412])
   piece([766,706],root,tilt*.46,'M618 545Q766 524 910 545L936 749H592Z',[577,520,365,243])
+  const gather=add(root,rotate([0,-105],tilt*.46))
+  folds(g,...gather,224,tilt*.46*radians,model.breathe,tilt/21)
   piece(root,root,0,'M305 709H600Q770 751 931 709H1214V1024H305Z',[300,700,932,324])
 }
