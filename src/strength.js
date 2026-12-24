@@ -1,3 +1,21 @@
+// Sagittal linkage. The toes and elbow stay on the terrace. The knee travels
+// around the ankle, then two intersecting circles close the chain at the shoulder.
+export function plankRig(depth,seconds){
+  const elbow=[386,944],ankle=[1425,847]
+  const rotatePoint=([x,y],a,dx,dy)=>[x+dx*Math.cos(a)-dy*Math.sin(a),y+dx*Math.sin(a)+dy*Math.cos(a)]
+  const shin=-.346*depth
+  const knee=rotatePoint(ankle,shin,-360,-42)
+  const breath=Math.sin(seconds*2*Math.PI/5)
+  const bend=.024*breath+.23*depth
+  const [vx,vy]=rotatePoint([348,39],bend,312,46)
+  const dx=knee[0]-elbow[0],dy=knee[1]-elbow[1]
+  const d=Math.hypot(dx,dy),arm=Math.hypot(19,224)
+  const upper=Math.atan2(dy,dx)-Math.acos((d*d+arm*arm-vx*vx-vy*vy)/(2*d*arm))
+  const shoulder=rotatePoint(elbow,upper,arm,0)
+  const trunk=Math.atan2(knee[1]-shoulder[1],knee[0]-shoulder[0])-Math.atan2(vy,vx)
+  const hip=rotatePoint(shoulder,trunk,348,39)
+  return {elbow,ankle,knee,shoulder,hip,shin,trunk,thigh:trunk+bend,humerus:upper-Math.atan2(-224,19)}
+}
 // Fixed shoulder and ankle. Intersect the two limb circles to find the knee.
 export function strengthRig(id,t){
   const cycle=(period)=>.5-.5*Math.cos(2*Math.PI*t/period)
@@ -14,7 +32,7 @@ export function strengthRig(id,t){
   })}
 }
 const strengthMasks=new Map()
-function renderStrength(canvas,img,id,time){
+function renderStrength(canvas,img,id,time,depth=0){
   const g=canvas.getContext('2d'),n=canvas.width
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n)
   if(!img.naturalWidth)return
@@ -35,8 +53,17 @@ function renderStrength(canvas,img,id,time){
     g.drawImage(img,...box,...box);g.restore()
   }
   if(plank){
+    const {elbow,ankle,knee,shoulder,hip,shin,trunk,thigh,humerus}=plankRig(depth,time)
     shadow(735,967,770,49,.32);shadow(257,978,270,18,.61);shadow(1418,973,105,14,.62)
-    g.drawImage(img,0,551,1536,473,0,551,1536,473)
+    shadow(knee[0],978,125,18,.47*depth)
+    // Paint from distal supports towards the near shoulder. Rounded overlapping
+    // cuts keep the texture of the original brush strokes through flexion.
+    draw(ankle,ankle,0,'M1430 800H1510V1004H1348L1350 882L1351 841Q1406 833 1430 815Z',[1325,780,192,230])
+    draw(ankle,ankle,shin,'M1010 732H1370L1449 829Q1462 895 1384 878L1280 920L1073 856Q990 848 1010 732Z',[1000,725,467,202])
+    draw(hip,[753,759],thigh,'M694 643L1045 728Q1170 813 1085 849Q1056 862 1014 866L685 902Z',[680,634,465,280])
+    draw(shoulder,[405,720],trunk,'M46 557H793Q912 742 792 866H442L426 810L356 778L304 785L297 826H40Z',[32,552,860,320])
+    draw(elbow,elbow,humerus,'M314 739L314 683Q405 600 482 700L424 938Q403 990 329 952L321 796Z',[302,630,190,355])
+    draw(elbow,elbow,0,'M40 895L279 898L353 905Q409 916 409 985H42Z',[34,887,395,110])
     return
   }
   const {hip,angle,shoulder,legs,lift}=strengthRig(id,time)

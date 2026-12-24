@@ -1,6 +1,6 @@
 // Sagittal chain in source pixels. The planted wrist and knee constrain
 // the two ends of the spine until the transition onto the heels.
-export function tableRig(t){
+export function tableRig(t,breath=t){
   const rad=Math.PI/180
   const soft=(a,b)=>{
     const x=Math.max(0,Math.min(1,(t-a)/(b-a)))
@@ -13,7 +13,7 @@ export function tableRig(t){
   const knee=[652,792]
   const thigh=-2-3*cat-61*fold-6*rise
   const hip=along(knee,thigh-90,394)
-  const bend=.024*Math.sin(t*Math.PI/3)+cat*1.52-cow*.49+.2+.38*fold-.56*rise
+  const bend=.024*Math.sin(breath*Math.PI/3)+cat*1.52-cow*.49+.2+.38*fold-.56*rise
   const chord=583*sinc(bend/2)
   const wrist=[1231+98*fold,831]
   const dx=wrist[0]-hip[0],dy=wrist[1]-hip[1]
@@ -30,14 +30,14 @@ export function tableRig(t){
   return {knee,hip,thigh,spine,angle,bend,shoulder,palm,arm,head,rise,fold,cow,cat}
 }
 const tableCuts=new Map()
-function renderTable(canvas,img,face,t){
+function renderTable(canvas,img,face,t,breath=t){
   const g=canvas.getContext('2d'),n=canvas.width
   g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n)
   if(!img.naturalWidth||!face.naturalWidth)return
-  const {hip,knee,thigh,spine,angle,bend,shoulder,palm,arm,head,rise,fold}=tableRig(t)
-  const z=n*.00061
+  const {hip,knee,thigh,spine,angle,bend,shoulder,palm,arm,head,rise,fold}=tableRig(t,breath)
+  const z=n*.00058
   g.setTransform(z,0,0,z,n*.5,n*.91)
-  g.translate(-792+356*rise,-861)
+  g.translate(-807,-861)
   const r=Math.PI/180
   function bone(pos,pivot,a,mask,box,source=img,scale=1){
     if(!tableCuts.has(mask))tableCuts.set(mask,new Path2D(mask))

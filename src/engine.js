@@ -3,7 +3,7 @@ export const moves = {
   sitDown:['Vers le tapis','Installe-toi en tailleur à ton rythme.','Prends le temps de changer de position. Utilise la pause si nécessaire.'],
   kneel:['À genoux','Passe doucement à quatre pattes.','Prépare les mains et les genoux sur le tapis.'],
   forearms:['Préparation','Passe sur les avant-bras, genoux au sol.','Prends le temps de trouver tes appuis avant la planche.'],
-  prepare:['Avant la planche','Prépare tes appuis. Attends le départ.','Observe la position. La planche commence à la prochaine étape.'],
+  prepare:['Avant la planche','Pose les avant-bras puis suis la montée.','Le décompte te laisse installer tes appuis. Margaux se soulève sur les quatre dernières secondes.'],
   plank:['Gainage','Garde le corps aligné, respire librement.','Pose les genoux ou termine la série dès que tu en ressens le besoin.'],
   kneesDown:['Pause au sol','Pose les genoux et relâche les épaules.','Profite de la pause avant de reprendre la planche.'],
   turnBack:['Sur le dos','Relâche la planche puis allonge-toi sur le dos.','Plie les genoux et pose les pieds à plat, bras le long du corps.'],

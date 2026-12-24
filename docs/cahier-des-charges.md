@@ -16,7 +16,9 @@ Ce document distingue les fonctions testables du prototype et les choix à valid
 | 5 min | Renforcement | Installation de 30 secondes puis trois minutes de Renfo au tapis |
 | 8 min 30 | Retour au calme | Retour assis de 30 secondes puis une minute en tailleur |
 
-Renfo au tapis est aussi disponible séparément. La planche est une illustration fixe de la position à maintenir. Le pont fessier et la marche allongée sont animés. Le lecteur réserve un temps aux changements d’appui avec un décompte central pour les grandes transitions. Les deux séances libres alimentent le journal sans avancer le parcours.
+Renfo au tapis est aussi disponible séparément. La montée en planche, la respiration, la descente sur les genoux, le pont fessier et la marche allongée sont animés. En planche, les coudes et les pieds sont fixes. La montée commence quatre secondes avant le maintien. Le décompte est placé dans l’angle du décor.
+
+La transition depuis les talons passe par la posture de l’enfant avant de revenir à quatre pattes. Le cadre reste fixe sur cette séquence pour maintenir les appuis au sol. Un fondu sur la terrasse relie les changements de point de vue, notamment le passage du profil au tailleur et le retournement sur le dos. Ces changements de vue ne détaillent pas toutes les étapes du geste. Mettre sur pause pendant un fondu rétablit la visibilité de la pose. Les deux séances libres alimentent le journal sans avancer le parcours.
 
 Le profil permet de sauvegarder localement le journal et le parcours au format JSON. Le fichier contient les ressentis en clair et exclut la séance en cours et les réglages. La restauration demande confirmation avant remplacement.
 

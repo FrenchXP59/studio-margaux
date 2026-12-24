@@ -203,22 +203,20 @@ function paint(){
     if(running)speak(config.kind>=3&&p.id!=='plank'?m[1]:m[0]+'. '+m[1])
     save()
   }
-  const frame=Math.floor(elapsed*(config.kind>=3?60:30))
+  const frame=Math.floor(elapsed*60)
   if(changed||!running||frame!==lastFrame){
     lastFrame=frame
-    const [scene,t]=sceneAt(steps,p)
+    const countdown=transitions.includes(p.id)||p.id==='prepare'
     const canvas=$('#figure')
     if(changed){
       const label=$('#phase')
-      label.hidden=scene!=='transition'&&p.id!=='prepare'
-      label.classList.toggle('change',scene==='transition')
-      if(!label.hidden)label.textContent=p.id==='prepare'?'Aperçu · départ après le décompte':m[0]
+      label.hidden=!countdown
+      label.classList.toggle('change',countdown)
     }
-    if(scene==='table')renderTable(canvas,tableArt,atlas,t)
-    else if(scene==='seated')renderSeated(canvas,seatedArt,t)
-    else if(scene==='strength')renderStrength(canvas,strengthArt,p.id,t)
-    else if(scene==='transition')canvas.getContext('2d').clearRect(-5000,-5000,10000,10000)
-    else renderFigure(canvas,atlas,p.id,t,p.seconds)
+    const shot=shotAt(steps,p)
+    // Pausing in a camera cut must still show a readable pose.
+    if(!running)shot.opacity=1
+    paintShot(canvas,shot)
     if(changed)canvas.setAttribute('aria-label',m[0])
   }
   if(!running||changed||$('#time').textContent!==clock(Math.ceil(p.seconds-p.time))){
@@ -227,7 +225,7 @@ function paint(){
     $('#cue').textContent=m[1]
     $('#progress').value=elapsed
     $('#time').textContent=clock(Math.ceil(p.seconds-p.time))
-    if(transitions.includes(p.id))$('#phase').innerHTML='<small>'+m[0]+'</small>'+Math.ceil(p.seconds-p.time)+' s'
+    if(!$('#phase').hidden)$('#phase').textContent=Math.ceil(p.seconds-p.time)+' s'
     $('#later').textContent=steps[p.index+1]?'Ensuite · '+moves[steps[p.index+1][0]][0]:'Ensuite · Ton bilan'
     $('#toggle').innerHTML=ib('toggle',running?'pause':'play',running?'Pause':'Reprendre')
     $('#tips').innerHTML=tip?'<div class="sheet">'+m[2]+'</div>':''

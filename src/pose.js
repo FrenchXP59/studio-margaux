@@ -70,7 +70,7 @@ function renderFigure(canvas,atlas,id,time,length){
   }
   if(!side){
     const lift=id==='reach'?m.amount:0
-    const breath=id==='reach'?lift*1.6:m.breath
+    const breath=id==='reach'?lift*1.6:Math.sin(2*Math.PI*m.phase)
     const rise=breath*5
     shadow(784,1499,358,37,.37)
     shadow(559,1484,420,52,.16)
