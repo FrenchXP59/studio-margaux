@@ -6,6 +6,20 @@ Sur iPhone, choisir un programme de plusieurs séances ou décider sur le moment
 
 Ce document distingue les fonctions testables du prototype et les choix à valider avant une utilisation sportive. Les durées et mouvements du prototype servent à tester l’interface et le rythme des enchaînements. Aucune prescription sportive individualisée n’a été validée.
 
+### Force et douceur · 10 minutes
+
+| Début | Chapitre | Déroulé |
+| --- | --- | --- |
+| 0 min | Échauffement | Deux minutes debout |
+| 2 min | Yoga assis | Installation de 30 secondes puis une minute en tailleur |
+| 3 min 30 | Chat-vache | Installation de 30 secondes puis une minute à quatre pattes et en posture de l’enfant |
+| 5 min | Renforcement | Installation de 30 secondes puis trois minutes de Renfo au tapis |
+| 8 min 30 | Retour au calme | Retour assis de 30 secondes puis une minute en tailleur |
+
+Renfo au tapis est aussi disponible séparément. La planche est une illustration fixe de la position à maintenir. Le pont fessier et la marche allongée sont animés. Le lecteur réserve un temps aux changements d’appui avec un décompte central pour les grandes transitions. Les deux séances libres alimentent le journal sans avancer le parcours.
+
+Le profil permet de sauvegarder localement le journal et le parcours au format JSON. Le fichier contient les ressentis en clair et exclut la séance en cours et les réglages. La restauration demande confirmation avant remplacement.
+
 ## 2. Parcours utilisatrice
 
 | Étape | Prototype interactif | Version cible |
@@ -16,8 +30,8 @@ Ce document distingue les fonctions testables du prototype et les choix à valid
 | Studio | Séance ponctuelle sans incidence sur le parcours | Zones corporelles, intensité, exclusions, matériel, favoris et remplacement |
 | Préparation | Durée précise, étapes déroulantes, consignes, précautions | Aperçu animé de chaque exercice, variantes et matériel avant départ |
 | Lecteur | Animation de face et de profil, temps restant, voix facultative, pause, retour, saut, conseils | Coaching enregistré, décompte sonore, nombre de séries et de répétitions, options d’accessibilité |
-| Bilan | Ressenti, effort, gêne facultatifs. Temps effectif, statut, journal | Note libre, bilan hebdomadaire, filtres et évolution mensuelle |
-| Profil | Voix, accès au parcours, suppression locale | Export et restauration, personnalisation, préférences audio et confidentialité |
+| Bilan | Ressenti, effort, gêne facultatifs. Temps effectif, statut, journal et graphique hebdomadaire | Note libre, filtres et évolution mensuelle |
+| Profil | Voix, accès au parcours, suppression locale, export et restauration | Personnalisation, préférences audio et confidentialité |
 
 ## 3. Règles à préserver
 
@@ -88,7 +102,7 @@ Objectif de durée après validation : 5, 10, 15, 20, 30, 45 et 60 minutes. Pré
 - Stockage local du navigateur sous `solea.v1`. Données conservées sur l’appareil, sans compte, statistiques externes ou synchronisation. Les données ne suivent pas un changement d’appareil ou de domaine. Le comportement depuis un fichier local varie selon le navigateur.
 - La voix du système est facultative. Le traitement peut dépendre du service vocal de l’appareil. Ne transmettre aucune donnée de bilan à la synthèse vocale.
 - Ne pas versionner de photographies personnelles, d’historique, de date de naissance ou de secrets. L’illustration approuvée est publique. Le journal reste accessible à toute personne disposant de la session du navigateur.
-- Étape suivante pour l’installation sur iPhone : manifeste, icônes, cache hors connexion versionné, mise à jour sans interrompre une séance et essai sur appareil. Vérifier la lisibilité à deux mètres, VoiceOver, la taille du texte et la réduction des animations.
+- Le site HTTPS fournit un manifeste, des icônes et un cache versionné après ouverture en ligne. Tester l’installation et la mise à jour sur iPhone. Vérifier la lisibilité à deux mètres, VoiceOver, la taille du texte et la réduction des animations.
 - Garmin et l’assistant conversationnel restent optionnels. Étudier l’accès officiel, l’accord de l’utilisatrice et la révocation avant toute connexion.
 
 ## 6. Recette et décision de mise en service

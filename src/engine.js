@@ -1,5 +1,16 @@
 // Durations are in seconds. All steps, including transitions, share a single timeline.
 export const moves = {
+  sitDown:['Vers le tapis','Installe-toi en tailleur à ton rythme.','Prends le temps de changer de position. Utilise la pause si nécessaire.'],
+  kneel:['À genoux','Passe doucement à quatre pattes.','Prépare les mains et les genoux sur le tapis.'],
+  forearms:['Préparation','Passe sur les avant-bras, genoux au sol.','Prends le temps de trouver tes appuis avant la planche.'],
+  prepare:['Avant la planche','Prépare tes appuis. Attends le départ.','Observe la position. La planche commence à la prochaine étape.'],
+  plank:['Gainage','Garde le corps aligné, respire librement.','Pose les genoux ou termine la série dès que tu en ressens le besoin.'],
+  kneesDown:['Pause au sol','Pose les genoux et relâche les épaules.','Profite de la pause avant de reprendre la planche.'],
+  turnBack:['Sur le dos','Relâche la planche puis allonge-toi sur le dos.','Plie les genoux et pose les pieds à plat, bras le long du corps.'],
+  bridge:['Pont fessier','Soulève le bassin puis redescends doucement.','Garde la tête posée et les pieds au sol. Choisis une amplitude confortable.'],
+  backRest:['Repos sur le dos','Repose le bassin, pieds à plat.','Détends les épaules et respire librement.'],
+  march:['Marche allongée','Soulève un pied puis l’autre, bassin stable.','Ramène le pied au sol avant de changer de côté. Réduis la hauteur si nécessaire.'],
+  backSit:['Retour en assise','Passe par le côté pour revenir en tailleur.','Prends ton temps. Tu peux mettre la séance en pause.'],
   table:['À quatre pattes','Place les mains sous les épaules.','Pose les genoux sous les hanches, sur un tapis confortable.'],
   cow:['La vache','Inspire et ouvre doucement la poitrine.','Garde les bras stables et le regard légèrement vers l’avant.'],
   cat:['Le chat','Expire et arrondis le dos sans forcer.','Laisse la tête suivre le mouvement du dos.'],
@@ -31,11 +42,20 @@ export const tableSteps=['table','cow','cat','cow','cat','level','fold','child',
 export const tableSession={kind:4,minutes:1}
 export const isTable=c=>c.kind===tableSession.kind
 export const isFloor=c=>c.kind===floorSession.kind||isTable(c)
+export const strengthSession={kind:5,minutes:3}
+export const completeSession={kind:6,minutes:10}
+export const strengthSteps=[['prepare',15],['plank',15],['kneesDown',20],['plank',15],['turnBack',20],['bridge',30],['backRest',15],['march',30],['backRest',20]]
+export const transitions=['sitDown','kneel','forearms','kneesDown','backSit']
 export const isDemo=c=>c.minutes===1&&!isFloor(c)
 export const kinds = ['Yoga debout','Force & équilibre','Yoga et renfo']
 export const names = ['Réveil sous les oliviers','Des appuis solides','Entre terre et mer']
 export const periods = {reach:8,squat:6,heel:5}
 export function routine(kind, minutes, gentle=false){
+  if(kind===strengthSession.kind)return strengthSteps
+  if(kind===completeSession.kind)return [
+    ['ground',20],['reach',40],['squat',24],['rest',16],['reach',20],
+    ['sitDown',30], ...routine(3,1), ['kneel',30], ...routine(4,1),
+    ['forearms',30], ...strengthSteps, ['backSit',30], ...routine(3,1)]
   if(kind===tableSession.kind)return tableSteps.map(id=>[id,6])
   if(kind===floorSession.kind) return seatedSteps.map(id=>[id,6])
   const pair=[['reach','ground'],['squat','heel'],['reach','squat']][kind]
@@ -58,3 +78,21 @@ export const clock = seconds => [Math.floor(seconds/60),Math.floor(seconds%60)].
 export function program(kind, length, gentle){
   return [0,1,2,3,4,5].map(i=>({kind:[0,1,2,0,1,2][(kind+i)%3],minutes:length,gentle,slot:i}))
 }
+
+// A movement's clock is relative to its own block even when a session resumes.
+export function sceneAt(steps,p){
+  for(const [key,ids] of [['table',tableSteps],['seated',seatedSteps]]){
+    if(ids.includes(p.id)){
+      let i=p.index
+      while(i>0&&steps[i][0]!==ids[0])i--
+      return [key,p.time+duration(steps.slice(i,p.index))]
+    }
+  }
+  if(transitions.includes(p.id))return ['transition',p.time]
+  if(strengthSteps.some(([id])=>id===p.id))return ['strength',p.time]
+  return ['standing',p.time]
+}
+export const chapters=[
+  [0,'Échauffement'],[120,'Yoga assis'],[210,'Chat-vache'],[300,'Renforcement'],[510,'Retour au calme']
+]
+export const chapterAt=t=>chapters.filter(([start])=>start<=t).at(-1)[1]

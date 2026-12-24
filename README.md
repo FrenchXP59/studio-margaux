@@ -1,6 +1,8 @@
 # SOLÉA — Le studio de Margaux
 
-Prototype mobile en français de yoga et de renforcement. Deux entrées permettent de définir un parcours de six séances ou de composer une séance libre. Le lecteur anime deux séquences de yoga au sol et trois mouvements debout, affiche le temps restant et propose un bilan local.
+Prototype mobile en français de yoga et de renforcement. Le Studio propose des séances libres, dont **Force et douceur** (10 min) et **Renfo au tapis** (3 min). Un parcours de six séances permet aussi de suivre sa progression.
+
+![Force et douceur](docs/ecrans/force.jpg)
 
 ![Du chat à l’enfant](docs/ecrans/chat.jpg)
 
@@ -21,11 +23,20 @@ npm test
 npm run build
 ```
 
-Ouvrir `dist/index.html` dans un navigateur. Choisir **Chat-vache · 1 min** ou **Tailleur · 1 min** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
+Ouvrir `dist/index.html` dans un navigateur. Dans le Studio, choisir **Force et douceur** puis **Commencer ma séance**. La voix du système est désactivée par défaut. La croix conserve la progression. Pour héberger sur Netlify, la configuration fournie publie uniquement `dist`.
 
 Ce prototype est destiné à une revue de l’interface. Les exercices et les programmes doivent encore être validés par un professionnel. Les bilans restent dans le stockage local du navigateur. Les tests WebKit et Chrome sur ordinateur ne remplacent pas une recette sur iPhone.
 
+## Sur iPhone
+
+Ouvrir le site HTTPS dans Safari, puis choisir Partager → Sur l’écran d’accueil. Ouvrir une première fois l’application installée en ligne pour charger le lecteur hors connexion. Fermer puis rouvrir l’application pour prendre en compte une mise à jour après son téléchargement.
+
+Depuis le profil, exporter le parcours et le journal avant de changer de navigateur ou d’appareil. Le fichier JSON contient les ressentis en clair. Le conserver en lieu privé. La restauration remplace les données correspondantes après confirmation. Les réglages et la séance en cours sont exclus de l’export.
+
 ## Repères techniques
+
+- `src/strength.js` dessine la planche maintenue, le pont fessier et la marche allongée à partir de `assets/strength.webp`.
+- `src/backup.js` valide les données à restaurer. `src/sw.js` conserve le lecteur hors connexion.
 
 - `src/engine.js` définit le déroulé et le minutage. Les tests sont dans `tests/`.
 - `src/pose.js` anime les deux vues peintes de Margaux à partir de `assets/margaux.webp` et `src/app.js` synchronise le lecteur.
