@@ -19,9 +19,10 @@ export function motion(id,time,length){
   return {amount,phase,cycles,t,breath:Math.sin(time*Math.PI/3)}
 }
 export function sideSkeleton(id,m){
-  const squat=id==='squat'?m.amount:0
+  const squat=id==='squat'||id==='lower'?m.amount:0
   const heel=id==='heel'?m.amount:0
-  const shin=squat*18, thigh=-squat*38, trunk=squat*28
+  const low=id==='lower'
+  const shin=squat*(low?33:18), thigh=-squat*(low?103:38), trunk=squat*(low?34:28)
   const toe=[207,1496],foot=heel*29
   const ankle=turn(toe,foot,[-108,-64])
   const knee=turn(ankle,shin,[10,-359])
@@ -34,7 +35,7 @@ const masks=new Map()
 function renderFigure(canvas,atlas,id,time,length){
   const ctx=canvas.getContext('2d')
   const m=motion(id,time,length)
-  const side=id==='squat'||id==='heel'
+  const side=id==='squat'||id==='heel'||id==='lower'
   ctx.setTransform(1,0,0,1,0,0)
   ctx.clearRect(0,0,canvas.width,canvas.height)
   if(!atlas.naturalWidth)return

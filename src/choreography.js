@@ -4,7 +4,7 @@ import {sceneAt} from './engine.js'
 // Seeking, skipping and restoring a session therefore give the same pose.
 const ease=u=>{
   const x=Math.min(1,Math.max(0,u))
-  return x*x*x*(10+x*(6*x-15))
+  return Math.min(1,x*x*x*(10+x*(6*x-15)))
 }
 export function shotAt(steps,p){
   const [scene,time]=sceneAt(steps,p)
@@ -18,10 +18,24 @@ export function shotAt(steps,p){
     const x=t-mid
     return {...(x<0?from:to),opacity:ease(Math.abs(x)/span)}
   }
+  // Match painted changes of perspective with brief, symmetric dissolves.
+  function sequence(first,keys,end,last){
+    let active=first
+    for(let i=0;i<=keys.length;i++){
+      const [mid,cell]=keys[i]||[end]
+      const half=i===keys.length?.39:.27
+      if(t<mid-half)return active
+      const next=cell===undefined?last:shot('passage',cell,ease((t-mid)/((keys[i+1]?.[0]??end)-mid)))
+      if(t<mid+half)return {...active,next,mix:ease((t-mid+half)/(2*half))}
+      active=next
+    }
+    return active
+  }
   if(id==='sitDown'){
     const stand=shot('standing','ground',t)
-    const lower=shot('standing','squat',Math.min(4,Math.max(0,t-3)),0,8)
-    return t<6.9?cut(stand,lower,1.5,.65):cut(lower,seated(t-n),8)
+    const lower=shot('standing','lower',Math.min(4,Math.max(0,t-2.2)),0,8)
+    if(t<2.2)return cut(stand,lower,1.5,.65)
+    return sequence(lower,[[6,0],[8.6,1],[11,2],[13.2,3]],15.5,seated(t-n))
   }
   if(id==='kneel'||id==='forearms'){
     // Reuse the painted child's pose in reverse, easing into the planted
@@ -35,7 +49,7 @@ export function shotAt(steps,p){
   if(id==='prepare')return plank(1-ease((t-11)/4))
   if(id==='plank')return plank(0)
   if(id==='kneesDown')return plank(ease(t/3.5)-ease((t-n+4)/4))
-  if(id==='turnBack')return cut(plank(ease(t/3.5)),shot('strength','backRest',t),6)
+  if(id==='turnBack')return sequence(plank(ease(t/3.5)),[[4,4],[6.5,5],[9.2,6],[12,7]],14.4,shot('strength','backRest',t))
   if(id==='backSit')return cut(shot('strength','backRest',t),seated(t-n),6)
   const result=shot(scene,id,time)
   if(scene==='standing'){
@@ -47,11 +61,30 @@ export function shotAt(steps,p){
   return result
 }
 
-function paintShot(canvas,shot){
+function drawPose(canvas,shot){
   const {view,move,at,seconds,depth}=shot
-  if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath)
+  if(view==='passage')renderPassage(canvas,passageArt,move,at)
+  else if(view==='table')renderTable(canvas,tableArt,atlas,at,shot.breath)
   else if(view==='seated')renderSeated(canvas,seatedArt,at)
   else if(view==='strength')renderStrength(canvas,strengthArt,move,at,depth)
   else renderFigure(canvas,atlas,move,at,seconds)
+}
+
+let passageLayer
+function paintShot(canvas,shot){
+  drawPose(canvas,shot)
+  if(shot.next){
+    if(!passageLayer||passageLayer.width!==canvas.width){
+      passageLayer=document.createElement('canvas')
+      passageLayer.width=passageLayer.height=canvas.width
+    }
+    drawPose(passageLayer,shot.next)
+    const g=canvas.getContext('2d')
+    g.save();g.resetTransform()
+    g.globalCompositeOperation='destination-out'
+    g.globalAlpha=shot.mix;g.fillStyle='#000';g.fillRect(0,0,canvas.width,canvas.height)
+    g.globalCompositeOperation='lighter'
+    g.drawImage(passageLayer,0,0);g.restore()
+  }
   canvas.style.opacity=String(shot.opacity)
 }

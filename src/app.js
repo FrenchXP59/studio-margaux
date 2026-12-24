@@ -215,7 +215,10 @@ function paint(){
     }
     const shot=shotAt(steps,p)
     // Pausing in a camera cut must still show a readable pose.
-    if(!running)shot.opacity=1
+    if(!running){
+      shot.opacity=1
+      if(shot.next)shot.mix=shot.mix<.5?0:1
+    }
     paintShot(canvas,shot)
     if(changed)canvas.setAttribute('aria-label',m[0])
   }

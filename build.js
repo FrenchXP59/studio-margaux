@@ -1,6 +1,6 @@
 import {readFileSync as read, writeFileSync, mkdirSync} from 'node:fs'
 const source = name => read('src/'+name,'utf8')
-const script = ['engine','pose','floor','table','strength','choreography','backup','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
+const script = ['engine','pose','floor','table','strength','passage','choreography','backup','app'].map(n=>source(n+'.js').replace(/^import .*$/gm,'').replace(/^export /gm,'')).join('\n')
 const photos = ['01','02','patio'].map(n=>'data:image/jpeg;base64,'+read('assets/'+n+'.jpg').toString('base64'))
 mkdirSync('dist',{recursive:true})
 writeFileSync('dist/index.html',`<!doctype html>
@@ -11,6 +11,8 @@ writeFileSync('dist/index.html',`<!doctype html>
 <title>SOLÉA · Le studio de Margaux</title><style>${source('style.css')}</style></head>
 <body><main id="root"></main><script>'use strict'
 const photos = ${JSON.stringify(photos)}
+const passageArt=new Image()
+passageArt.src="data:image/webp;base64,${read('assets/passage.webp').toString('base64')}"
 const strengthArt=new Image()
 strengthArt.src="data:image/webp;base64,${read('assets/strength.webp').toString('base64')}"
 const tableArt=new Image()

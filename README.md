@@ -2,6 +2,8 @@
 
 Prototype mobile en français de yoga et de renforcement. Le Studio propose des séances libres, dont **Force et douceur** (10 min) et **Renfo au tapis** (3 min). Un parcours de six séances permet aussi de suivre sa progression.
 
+![Descente en tailleur et retournement sur le dos](docs/ecrans/passages.jpg)
+
 ![De l’assise sur les talons à quatre pattes, puis retour sur les genoux](docs/ecrans/transitions.jpg)
 
 ![Force et douceur](docs/ecrans/force.jpg)
@@ -37,6 +39,7 @@ Depuis le profil, exporter le parcours et le journal avant de changer de navigat
 
 ## Repères techniques
 
+- `src/passage.js` anime les huit dessins de `assets/passage.webp`. Dans Force et douceur, observer la descente à 2 min et le retournement à 6 min 35.
 - `src/choreography.js` définit les transitions sur l’horloge du lecteur. Les changements de vue utilisent un fondu sur le décor. La pause restitue la pose à pleine opacité.
 - `src/strength.js` anime la prise de planche, la respiration, le retour sur les genoux, le pont fessier et la marche allongée à partir de `assets/strength.webp`.
 - `src/backup.js` valide les données à restaurer. `src/sw.js` conserve le lecteur hors connexion.
